@@ -194,6 +194,8 @@ Lệnh khôi phục từ chối ghi lên cơ sở dữ liệu đang có đơn h�
 
 Để sao lưu tự động mỗi tuần, thêm hai khóa `DATABASE_URL` và `BACKUP_PASSWORD` trong **Settings → Secrets and variables → Actions** của kho mã nguồn. Bản sao lưu được giữ 90 ngày ở thẻ **Actions**.
 
+Việc này chỉ chạy khi kho mã nguồn ở chế độ **Private**, vì tệp ở thẻ Actions của kho công khai ai cũng tải được.
+
 ## Kiến trúc
 
 <div align="center">

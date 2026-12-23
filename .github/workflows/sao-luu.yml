@@ -18,7 +18,10 @@ jobs:
     steps:
       - name: Kiểm tra khóa
         id: khoa
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then echo "::notice::Kho mã nguồn đang công khai, ai cũng tải được tệp ở thẻ Actions, nên không sao lưu tại đây."; exit 0; fi
           if [ -n "$DATABASE_URL" ] && [ -n "$BACKUP_PASSWORD" ]; then echo "co=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Chưa có DATABASE_URL và BACKUP_PASSWORD nên bỏ qua sao lưu."; fi
       - if: steps.khoa.outputs.co
         uses: actions/checkout@v4
