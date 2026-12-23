@@ -30,14 +30,14 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
             </nav>
           </details>
           <Link href="/" className="shrink-0" aria-label="G-STAR Bookstore, về trang chủ"><img src="/logo.png" alt="" width={412} height={118} className="h-8 w-auto min-[22rem]:h-9 xs:h-11 sm:h-14" /></Link>
-          <div className="hidden grow md:block"><SearchBox /></div>
-          <div className="ml-auto flex items-center sm:gap-2">
+          <div className="hidden min-w-0 grow md:block"><SearchBox /></div>
+          <div className="ml-auto flex shrink-0 items-center sm:gap-2">
             <Link href="/sach" className="grid size-11 place-items-center rounded-lg hover:bg-sand md:hidden" aria-label="Tìm sách"><Search /></Link>
             <Link href={user ? (user.role === 'admin' ? '/admin' : '/tai-khoan') : '/dang-nhap'} className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 font-medium hover:bg-sand">
-              <UserRound aria-hidden /><span className="sr-only max-w-32 truncate sm:not-sr-only">{user ? (user.role === 'admin' ? 'Quản trị' : user.name.split(' ').at(-1)) : 'Đăng nhập'}</span>
+              <UserRound aria-hidden /><span className="sr-only sm:not-sr-only sm:max-w-32 sm:truncate md:sr-only lg:not-sr-only lg:truncate">{user ? (user.role === 'admin' ? 'Quản trị' : user.name.split(' ').at(-1)) : 'Đăng nhập'}</span>
             </Link>
             <Link href="/gio-hang" className="relative flex min-h-11 items-center gap-2 rounded-lg px-2.5 font-medium hover:bg-sand">
-              <span className="relative"><ShoppingCart aria-hidden /></span><span className="sr-only sm:not-sr-only">Giỏ hàng</span><CartCount />
+              <span className="relative"><ShoppingCart aria-hidden /></span><span className="sr-only sm:not-sr-only sm:whitespace-nowrap md:sr-only lg:not-sr-only lg:whitespace-nowrap">Giỏ hàng</span><CartCount />
             </Link>
           </div>
         </div>
