@@ -269,7 +269,7 @@ Phần vận hành:
 
 `npm test` chạy 60 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay, MoMo và SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, sao lưu rồi khôi phục. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
 
-GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 60 ca kiểm thử và dựng thử website mỗi lần đẩy mã lên `main`.
+GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 60 ca kiểm thử và dựng thử website mỗi lần đẩy mã lên `main` và trên mỗi pull request.
 
 Quy trình của khách, nhân viên và quản trị viên được chạy trên trình duyệt Chrome (203 bước, 24/12/2026). 68 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
 
@@ -284,7 +284,8 @@ VNPay, MoMo, SePay, Giao Hàng Nhanh, Google và dịch vụ AI được kiểm 
 
 ## Tài liệu
 
-Báo cáo đề tài: [`docs/BaoCao_GSTAR_Bookstore.docx`](docs/BaoCao_GSTAR_Bookstore.docx)
+- Báo cáo đề tài: [`docs/BaoCao_GSTAR_Bookstore.docx`](docs/BaoCao_GSTAR_Bookstore.docx)
+- Hướng dẫn đóng góp: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Tác giả
 
