@@ -149,7 +149,10 @@ Mỗi chức năng tự bật khi có đủ khóa. Khai báo trong **Settings �
 ## Kiến trúc
 
 <div align="center">
-<img src="docs/screenshots/kien-truc.webp" alt="Sơ đồ kiến trúc" width="75%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-architecture-dark.svg">
+  <img src="docs/screenshots/gstar-architecture.svg" alt="Trình duyệt gọi Next.js trên Vercel, lớp nghiệp vụ làm việc với PostgreSQL, VNPay, MoMo và máy chủ SMTP" width="100%">
+</picture>
 </div>
 
 ```text
@@ -171,7 +174,10 @@ tests/               Kiểm thử tự động
 <details>
 <summary><b>Sơ đồ cơ sở dữ liệu</b></summary>
 
-<img src="docs/screenshots/csdl.webp" alt="Sơ đồ cơ sở dữ liệu" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-database-dark.svg">
+  <img src="docs/screenshots/gstar-database.svg" alt="11 bảng chính của luồng mua hàng, quan hệ khóa ngoại và danh sách 17 bảng còn lại" width="100%">
+</picture>
 
 </details>
 
@@ -213,5 +219,5 @@ Báo cáo đề tài: [`docs/BaoCao_GSTAR_Bookstore.docx`](docs/BaoCao_GSTAR_Boo
 
 ## Tác giả
 
-**Nguyễn Lê Nguyên Khánh**, MSSV 23718971
+**Nguyễn Lê Nguyên Khánh**
 GitHub: [@Khanhnlenguyen](https://github.com/Khanhnlenguyen)
