@@ -7,6 +7,10 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
 import { attempt, fields, read, type ActionState } from '@/lib/action';
+import { run } from '@/lib/staff-action';
+import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/order-status';
+import { moveStock } from '@/lib/services/stock';
+import { tellRestocked } from '@/lib/restock';
 import { requireAdmin } from '@/lib/auth';
 import { getDb, type DB } from '@/lib/db';
 import {
@@ -14,25 +18,21 @@ import {
 } from '@/lib/db/schema';
 import { mailConfig } from '@/lib/env';
 import { UserError } from '@/lib/errors';
+import { imageType } from '@/lib/image-type';
 import { replyMail, restockMail, sendMail, sendOrderMail } from '@/lib/mail';
 import { notify } from '@/lib/services/notifications';
 import { starBalance } from '@/lib/services/stars';
 import { changeStatus, confirmMoney, searchKey } from '@/lib/services/orders';
 import { slugify } from '@/lib/text';
 
-/** Mọi thao tác trong file này đều đi qua đây, nên không thể quên kiểm tra quyền */
-const admin = (work: (db: DB, me: { id: number }) => Promise<string | void>) => attempt(async () => {
-  const me = await requireAdmin();
-  return work(await getDb(), me);
-});
-
 const idOf = (form: FormData) => z.coerce.number().int().positive().parse(form.get('id'));
 const flag = z.string().optional().transform(Boolean);
 
 export async function orderStatusAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('don-hang', 'Đổi trạng thái đơn', async ({ db, note }) => {
     const next = z.enum(['confirmed', 'shipping', 'completed', 'cancelled']).parse(form.get('status'));
     const order = await changeStatus(db, idOf(form), next);
+    note(`${order.code}: ${ORDER_STATUS[order.status]}`);
     after(() => sendOrderMail(db, order, 'status'));
     revalidatePath('/admin', 'layout');
     return 'Đã cập nhật đơn hàng.';
@@ -40,8 +40,9 @@ export async function orderStatusAction(_: ActionState, form: FormData): Promise
 }
 
 export async function orderMoneyAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('don-hang', 'Xác nhận tiền', async ({ db, note }) => {
     const order = await confirmMoney(db, idOf(form));
+    note(`${order.code}: ${PAYMENT_STATUS[order.paymentStatus]}`);
     if (order.paymentStatus === 'paid') after(() => sendOrderMail(db, order, 'paid'));
     revalidatePath('/admin', 'layout');
     return order.paymentStatus === 'paid' ? 'Đã xác nhận nhận tiền.' : 'Đã xác nhận hoàn tiền.';
@@ -49,23 +50,18 @@ export async function orderMoneyAction(_: ActionState, form: FormData): Promise<
 }
 
 const MAX_IMAGE = 2 * 1024 * 1024;
-function imageType(data: Buffer): string {
-  if (data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
-  if (data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'image/jpeg';
-  if (data.subarray(0, 4).toString('latin1') === 'RIFF' && data.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
-  throw new UserError('Ảnh bìa phải là file PNG, JPG hoặc WebP.', 'file');
-}
 
 const bookForm = z.object({
   title: fields.line('tên sách', 200), author: fields.line('tác giả', 200), categoryId: z.coerce.number({ error: 'Vui lòng chọn thể loại.' }).int().positive('Vui lòng chọn thể loại.'),
   price: fields.integer('Giá bán', 0, 100_000_000), oldPrice: fields.integer('Giá bìa', 1, 100_000_000), stock: fields.integer('Tồn kho', 0, 1_000_000),
   isbn: z.string().trim().max(40), dimensions: z.string().trim().max(40), cover: z.string().trim().max(40),
+  cost: fields.integer('Giá vốn', 0, 100_000_000), lowStock: fields.integer('Mức báo sắp hết', 0, 10_000), releaseAt: z.string().transform(v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00+07:00`) : null),
   pages: fields.integer('Số trang', 0, 100_000), weight: fields.integer('Trọng lượng', 0, 1_000_000),
   description: z.string().transform(v => v.normalize('NFC').replace(/\r\n/g, '\n').trim()).pipe(z.string().max(10_000, 'Mô tả tối đa 10.000 ký tự.')), active: flag,
 }).refine(v => v.oldPrice >= v.price, { path: ['oldPrice'], message: 'Giá bìa phải lớn hơn hoặc bằng giá bán.' });
 
 export async function saveBookAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('kho', 'Lưu sách', async ({ db, me, note }) => {
     const id = Number(form.get('id')) || null;
     const input = read(bookForm, form);
     const file = form.get('file');
@@ -79,18 +75,24 @@ export async function saveBookAction(_: ActionState, form: FormData): Promise<Ac
     }
     if (!id && !image) throw new UserError('Vui lòng chọn ảnh bìa.', 'file');
     let restocked = false;
+    note(`${input.title}, giá ${input.price}, tồn ${input.stock}`);
     await db.transaction(async tx => {
       if (upload) await tx.insert(images).values(upload);
-      const values = { ...input, searchText: searchKey(input.title, input.author), ...(image ? { image } : {}) };
+      const { stock, ...rest } = input;
+      const values = { ...rest, searchText: searchKey(input.title, input.author), ...(image ? { image } : {}) };
       if (id) {
         const [old] = await tx.select({ stock: books.stock }).from(books).where(eq(books.id, id)).for('update');
         if (!old) throw new UserError('Không tìm thấy sách.');
         await tx.update(books).set(values).where(eq(books.id, id)); // giữ nguyên slug để không hỏng liên kết cũ
-        restocked = old.stock === 0 && input.stock > 0 && input.active;
+        // Chỉ ghi thẻ kho khi người sửa thật sự đổi ô tồn kho, để không đè lên đơn vừa bán trong lúc đang sửa
+        const before = Number(form.get('stockBefore') ?? old.stock);
+        if (stock !== before) await moveStock(tx, { bookId: id, change: stock - before, kind: 'adjust', note: 'Sửa ở trang sách', userId: me.id });
+        restocked = old.stock === 0 && stock > before && input.active;
       } else {
         const base = slugify(input.title);
         const [taken] = await tx.select({ id: books.id }).from(books).where(eq(books.slug, base));
-        await tx.insert(books).values({ ...values, image: image!, slug: taken ? `${base}-${randomUUID().slice(0, 6)}` : base });
+        const [made] = await tx.insert(books).values({ ...values, stock: 0, image: image!, slug: taken ? `${base}-${randomUUID().slice(0, 6)}` : base }).returning();
+        if (stock) await moveStock(tx, { bookId: made!.id, change: stock, kind: 'adjust', note: 'Tồn đầu kỳ', userId: me.id });
       }
     });
     if (id && restocked) after(() => tellRestocked(db, id));
@@ -99,22 +101,11 @@ export async function saveBookAction(_: ActionState, form: FormData): Promise<Ac
   });
 }
 
-/** Báo cho những người đang chờ sách có hàng: thành viên qua chuông thông báo, mọi người qua email nếu đã bật */
-async function tellRestocked(db: DB, bookId: number) {
-  const [book] = await db.select().from(books).where(eq(books.id, bookId));
-  if (!book) return;
-  const waiting = await db.select().from(stockAlerts).where(eq(stockAlerts.bookId, bookId));
-  for (const person of waiting) {
-    if (person.userId) await notify(db, person.userId, `“${book.title}” đã có hàng`, 'Cuốn sách bạn chờ vừa về kho.', `/sach/${book.slug}`);
-    const sent = mailConfig() ? await sendMail(db, restockMail(person.email, book.title, book.slug)) : 'skipped';
-    if (person.userId || sent === 'sent') await db.delete(stockAlerts).where(eq(stockAlerts.id, person.id));
-  }
-}
-
 export async function saveCategoryAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('kho', 'Lưu thể loại', async ({ db, note }) => {
     const { name, position } = read(z.object({ name: fields.line('tên thể loại', 60), position: fields.integer('Thứ tự', 0, 1000) }), form);
     const id = Number(form.get('id')) || null;
+    note(name);
     if (id) await db.update(categories).set({ name, position }).where(eq(categories.id, id));
     else {
       const [row] = await db.insert(categories).values({ name, position, slug: slugify(name) }).onConflictDoNothing().returning();
@@ -126,12 +117,13 @@ export async function saveCategoryAction(_: ActionState, form: FormData): Promis
 }
 
 export async function deleteCategoryAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('kho', 'Xóa thể loại', async ({ db, note }) => {
     const id = idOf(form);
     const [used] = await db.select({ total: count() }).from(books).where(eq(books.categoryId, id));
     const [linked] = await db.select({ total: count() }).from(vouchers).where(eq(vouchers.categoryId, id));
     if (used?.total || linked?.total) throw new UserError('Thể loại đang có sách hoặc mã giảm giá nên không xóa được.');
-    await db.delete(categories).where(eq(categories.id, id));
+    const [gone] = await db.delete(categories).where(eq(categories.id, id)).returning();
+    note(gone?.name ?? '');
     revalidatePath('/', 'layout');
     return 'Đã xóa thể loại.';
   });
@@ -145,8 +137,9 @@ const voucherForm = z.object({
 }).refine(v => v.kind === 'fixed' || v.value <= 100, { path: ['value'], message: 'Phần trăm tối đa là 100.' });
 
 export async function saveVoucherAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('khuyen-mai', 'Lưu mã giảm giá', async ({ db, note }) => {
     const { endsAt, ...input } = read(voucherForm, form);
+    note(`${input.code}: ${input.label}`);
     const values = { ...input, endsAt: /^\d{4}-\d{2}-\d{2}$/.test(endsAt) ? new Date(`${endsAt}T23:59:59+07:00`) : null };
     if (form.get('editing')) await db.update(vouchers).set(values).where(eq(vouchers.code, input.code));
     else {
@@ -159,8 +152,9 @@ export async function saveVoucherAction(_: ActionState, form: FormData): Promise
 }
 
 export async function reviewVisibilityAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('noi-dung', 'Ẩn hiện đánh giá', async ({ db, note }) => {
     const hidden = form.get('hidden') === '1';
+    note(`Đánh giá số ${idOf(form)}: ${hidden ? 'ẩn' : 'hiện'}`);
     await db.update(reviews).set({ hidden }).where(eq(reviews.id, idOf(form)));
     revalidatePath('/', 'layout');
     return hidden ? 'Đã ẩn đánh giá.' : 'Đã hiện đánh giá.';
@@ -168,10 +162,12 @@ export async function reviewVisibilityAction(_: ActionState, form: FormData): Pr
 }
 
 export async function userAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async (db, me) => {
+  return run('admin', 'Đổi quyền tài khoản', async ({ db, me, note }) => {
     const id = idOf(form);
     if (id === me.id) throw new UserError('Bạn không thể tự thay đổi quyền của chính mình.');
     const change = z.enum(['lock', 'unlock', 'promote', 'demote']).parse(form.get('change'));
+    const [person] = await db.select({ email: users.email }).from(users).where(eq(users.id, id));
+    note(`${person?.email}: ${{ lock: 'khóa', unlock: 'mở khóa', promote: 'cấp quyền quản trị', demote: 'bỏ quyền quản trị' }[change]}`);
     await db.transaction(async tx => {
       await tx.update(users).set({ lock: { locked: true }, unlock: { locked: false }, promote: { role: 'admin' as const }, demote: { role: 'customer' as const } }[change]).where(eq(users.id, id));
       if (change === 'lock' || change === 'demote') await tx.delete(sessions).where(eq(sessions.userId, id));
@@ -182,10 +178,11 @@ export async function userAction(_: ActionState, form: FormData): Promise<Action
 }
 
 export async function replyAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('khach-hang', 'Trả lời góp ý', async ({ db, note }) => {
     const reply = fields.paragraph('nội dung trả lời', 5000, 5).parse(form.get('reply'));
     const [message] = await db.select().from(messages).where(eq(messages.id, idOf(form)));
     if (!message) throw new UserError('Không tìm thấy góp ý.');
+    note(message.email);
     const status = await sendMail(db, replyMail(message.email, message.name, message.content, reply));
     if (status !== 'sent') throw new UserError(status === 'skipped' ? 'Chưa cấu hình email nên không gửi được câu trả lời.' : 'Gửi email không thành công. Xem lý do ở mục Email.');
     await db.update(messages).set({ reply, repliedAt: new Date() }).where(eq(messages.id, message.id));
@@ -207,11 +204,12 @@ export async function testMailAction(): Promise<ActionState> {
 }
 
 export async function settingsAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('admin', 'Đổi cài đặt', async ({ db, note }) => {
     const input = read(z.object({
       announcement: z.string().trim().max(150, 'Tối đa 150 ký tự.'), shippingFee: fields.integer('Phí giao hàng', 0, 1_000_000), freeShippingFrom: fields.integer('Mức miễn phí', 0, 100_000_000), giftFee: fields.integer('Phí gói quà', 0, 1_000_000),
-      contactEmail: z.union([z.literal(''), fields.email]), contactPhone: z.string().trim().max(20),
+      contactEmail: z.union([z.literal(''), fields.email]), contactPhone: z.string().trim().max(20), season: z.enum(['tu-dong', 'noel', 'tet', 'tat']),
     }), form);
+    note(Object.entries(input).map(([k, v]) => `${k}: ${v}`).join(', '));
     await db.transaction(async tx => {
       for (const [key, value] of Object.entries(input)) {
         await tx.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } });
@@ -227,8 +225,9 @@ const flashForm = z.object({ name: fields.line('tên đợt', 80), startsAt: loc
   .refine(v => v.endsAt > v.startsAt, { path: ['endsAt'], message: 'Giờ kết thúc phải sau giờ bắt đầu.' });
 
 export async function saveFlashSaleAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('khuyen-mai', 'Lưu đợt flash sale', async ({ db, note }) => {
     const input = read(flashForm, form);
+    note(input.name);
     const id = Number(form.get('id')) || null;
     if (id) await db.update(flashSales).set(input).where(eq(flashSales.id, id));
     else await db.insert(flashSales).values(input);
@@ -238,22 +237,24 @@ export async function saveFlashSaleAction(_: ActionState, form: FormData): Promi
 }
 
 export async function deleteFlashSaleAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
-    await db.delete(flashSales).where(eq(flashSales.id, idOf(form)));
+  return run('khuyen-mai', 'Xóa đợt flash sale', async ({ db, note }) => {
+    const [gone] = await db.delete(flashSales).where(eq(flashSales.id, idOf(form))).returning();
+    note(gone?.name ?? '');
     revalidatePath('/', 'layout');
     return 'Đã xóa đợt flash sale.';
   });
 }
 
 export async function saveFlashItemAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('khuyen-mai', 'Lưu sách flash sale', async ({ db, note }) => {
     const { saleId, bookId, price, quota } = read(z.object({
       saleId: z.coerce.number().int().positive(), bookId: z.coerce.number({ error: 'Vui lòng chọn sách.' }).int().positive('Vui lòng chọn sách.'),
       price: fields.integer('Giá flash', 1, 100_000_000), quota: fields.integer('Số suất', 1, 100_000),
     }), form);
     await db.transaction(async tx => {
-      const [book] = await tx.select({ price: books.price }).from(books).where(eq(books.id, bookId));
+      const [book] = await tx.select({ price: books.price, title: books.title }).from(books).where(eq(books.id, bookId));
       if (!book) throw new UserError('Không tìm thấy sách.', 'bookId');
+      note(`${book.title}, giá ${price}, ${quota} suất`);
       if (price >= book.price) throw new UserError(`Giá flash phải thấp hơn giá bán ${book.price.toLocaleString('vi-VN')}₫.`, 'price');
       const [old] = await tx.select().from(flashItems).where(and(eq(flashItems.saleId, saleId), eq(flashItems.bookId, bookId))).for('update');
       if (old && quota < old.sold) throw new UserError(`Đã bán ${old.sold} suất nên không thể đặt thấp hơn.`, 'quota');
@@ -266,8 +267,9 @@ export async function saveFlashItemAction(_: ActionState, form: FormData): Promi
 }
 
 export async function deleteFlashItemAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
-    await db.delete(flashItems).where(eq(flashItems.id, idOf(form)));
+  return run('khuyen-mai', 'Bỏ sách khỏi flash sale', async ({ db, note }) => {
+    const [gone] = await db.delete(flashItems).where(eq(flashItems.id, idOf(form))).returning();
+    note(`Sách số ${gone?.bookId}`);
     revalidatePath('/', 'layout');
     return 'Đã bỏ sách khỏi đợt flash sale.';
   });
@@ -276,13 +278,14 @@ export async function deleteFlashItemAction(_: ActionState, form: FormData): Pro
 const bookList = (form: FormData) => [...new Set(form.getAll('books').map(Number).filter(n => Number.isInteger(n) && n > 0))].slice(0, 100);
 
 export async function saveCollectionAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('noi-dung', 'Lưu bộ sưu tập', async ({ db, note }) => {
     const id = Number(form.get('id')) || null;
     const input = read(z.object({
       name: fields.line('tên bộ sưu tập', 80), description: z.string().transform(v => v.normalize('NFC').trim()).pipe(z.string().max(500, 'Tối đa 500 ký tự.')), position: fields.integer('Thứ tự', 0, 1000), active: flag,
     }), form);
     const chosen = bookList(form);
     if (!chosen.length) throw new UserError('Vui lòng chọn ít nhất một cuốn sách.');
+    note(`${input.name}, ${chosen.length} cuốn`);
     await db.transaction(async tx => {
       let target = id;
       if (id) await tx.update(collections).set(input).where(eq(collections.id, id));
@@ -301,20 +304,22 @@ export async function saveCollectionAction(_: ActionState, form: FormData): Prom
 }
 
 export async function deleteCollectionAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
-    await db.delete(collections).where(eq(collections.id, idOf(form)));
+  return run('noi-dung', 'Xóa bộ sưu tập', async ({ db, note }) => {
+    const [gone] = await db.delete(collections).where(eq(collections.id, idOf(form))).returning();
+    note(gone?.name ?? '');
     revalidatePath('/', 'layout');
     return 'Đã xóa bộ sưu tập.';
   });
 }
 
 export async function savePostAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
+  return run('noi-dung', 'Lưu bài viết', async ({ db, note }) => {
     const id = Number(form.get('id')) || null;
     const { active, ...input } = read(z.object({
       title: fields.line('tiêu đề', 150), excerpt: fields.line('tóm tắt', 300), body: fields.paragraph('nội dung', 30_000, 50), active: flag,
     }), form);
     const values = { ...input, published: active, bookIds: bookList(form) };
+    note(input.title);
     if (id) await db.update(posts).set(values).where(eq(posts.id, id));
     else {
       const slug = slugify(input.title);
@@ -327,22 +332,24 @@ export async function savePostAction(_: ActionState, form: FormData): Promise<Ac
 }
 
 export async function deletePostAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
-    await db.delete(posts).where(eq(posts.id, idOf(form)));
+  return run('noi-dung', 'Xóa bài viết', async ({ db, note }) => {
+    const [gone] = await db.delete(posts).where(eq(posts.id, idOf(form))).returning();
+    note(gone?.title ?? '');
     revalidatePath('/', 'layout');
     return 'Đã xóa bài viết.';
   });
 }
 
 export async function giveStarsAction(_: ActionState, form: FormData): Promise<ActionState> {
-  return admin(async db => {
-    const { id, amount, note } = read(z.object({ id: z.coerce.number().int().positive(), amount: fields.integer('Số sao', -100_000, 100_000).refine(v => v !== 0, 'Số sao phải khác 0.'), note: fields.line('lý do', 120) }), form);
+  return run('khach-hang', 'Điều chỉnh sao', async ({ db, note }) => {
+    const { id, amount, note: note_ } = read(z.object({ id: z.coerce.number().int().positive(), amount: fields.integer('Số sao', -100_000, 100_000).refine(v => v !== 0, 'Số sao phải khác 0.'), note: fields.line('lý do', 120) }), form);
     await db.transaction(async tx => {
-      const [person] = await tx.select({ id: users.id }).from(users).where(eq(users.id, id)).for('update');
+      const [person] = await tx.select({ id: users.id, email: users.email }).from(users).where(eq(users.id, id)).for('update');
       if (!person) throw new UserError('Không tìm thấy khách hàng.');
+      note(`${person.email}: ${amount} sao, ${note_}`);
       if (await starBalance(tx, id) + amount < 0) throw new UserError('Khách không có đủ số sao để trừ.', 'amount');
-      await tx.insert(starEvents).values({ userId: id, amount, kind: 'admin', note });
-      await notify(tx, id, amount > 0 ? `Bạn được tặng ${amount} sao` : `Nhà sách điều chỉnh ${amount} sao`, note, '/tai-khoan/sao-thuong');
+      await tx.insert(starEvents).values({ userId: id, amount, kind: 'admin', note: note_ });
+      await notify(tx, id, amount > 0 ? `Bạn được tặng ${amount} sao` : `Nhà sách điều chỉnh ${amount} sao`, note_, '/tai-khoan/sao-thuong');
     });
     revalidatePath('/admin/khach-hang');
     return 'Đã cập nhật sao thưởng.';

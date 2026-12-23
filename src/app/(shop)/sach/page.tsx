@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BookGrid } from '@/components/book-card';
 import { SearchBox } from '@/components/search-box';
 import { SortSelect } from '@/components/sort-select';
+import { TrackSearch } from '@/components/track';
 import { Empty, PageTitle, Pager } from '@/components/ui';
 import { getUser } from '@/lib/auth';
 import { findBooks, getCategories, PRICES, SORTS, wishlistIds, type PriceKey, type SortKey } from '@/lib/queries';
@@ -47,6 +48,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   return (
     <div className="wrap pt-10">
       <div className="mb-6 rounded-full border border-line md:hidden"><SearchBox /></div>
+      {q && result.page === 1 && <TrackSearch q={q} total={result.total} />}
       <PageTitle note={q && category ? `Trong ${category.name}` : undefined}>{q ? `Kết quả cho “${q}”` : category?.name ?? 'Tất cả sách'}</PageTitle>
       <div className="grid gap-x-10 lg:grid-cols-[15rem_1fr]">
         <aside aria-label="Bộ lọc" className="hidden self-start lg:sticky lg:top-24 lg:block">{filters}</aside>

@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Badge, Empty, Pager } from '@/components/ui';
 import { listOrders } from '@/lib/admin-queries';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { ORDER_STATUS, PAYMENT_METHOD, type OrderStatus } from '@/lib/order-status';
 import { formatDateTime, money } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Đơn hàng' };
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireAdmin();
+  await requireStaff('don-hang');
   const query = await searchParams;
   const raw = query['trang-thai'];
   const status = raw === 'refund' || (raw && Object.hasOwn(ORDER_STATUS, raw)) ? raw as OrderStatus | 'refund' : undefined;

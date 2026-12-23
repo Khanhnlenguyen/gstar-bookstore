@@ -1,6 +1,6 @@
 'use client';
 
-import { Gift } from 'lucide-react';
+import { CalendarClock, Gift, Layers, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { placeOrderAction, quoteAction, type OrderState, type QuoteState } from '@/actions/shop';
@@ -9,10 +9,10 @@ import { cart } from '@/lib/cart-store';
 import { starBurst } from '@/lib/effects';
 import type { Address } from '@/lib/db/schema';
 import { PAYMENT_METHOD, type PaymentMethod } from '@/lib/order-status';
-import { PROVINCES } from '@/lib/provinces';
 import { money } from '@/lib/text';
 import { useCartBooks } from './cart-view';
-import { ActionForm, Field, SelectField, SubmitButton, TextField } from './form';
+import { AddressFields } from './address-fields';
+import { ActionForm, Field, SubmitButton, TextField } from './form';
 import { Empty } from './ui';
 
 const NOTES: Record<PaymentMethod, string> = {
@@ -34,26 +34,27 @@ export function CheckoutForm({ user, addresses, methods, giftFee }: Props) {
   const [gift, setGift] = useState(false);
   const [message, setMessage] = useState('');
   const [address, setAddress] = useState<Address | undefined>(addresses[0]);
+  const [to, setTo] = useState({ province: '', ward: '' });
   const key = JSON.stringify(items);
   const latest = useRef(0);
 
-  const refresh = useCallback(async (cartText: string, code: string | null, mail: string, wrap: boolean) => {
+  const refresh = useCallback(async (cartText: string, code: string | null, mail: string, wrap: boolean, place: { province: string; ward: string }) => {
     const turn = ++latest.current;
-    const result = await quoteAction(JSON.parse(cartText), code, mail, wrap).catch((): QuoteState => ({ error: 'Chưa tính được tiền. Kiểm tra kết nối mạng rồi thử lại.' }));
+    const result = await quoteAction(JSON.parse(cartText), code, mail, wrap, place).catch((): QuoteState => ({ error: 'Chưa tính được tiền. Kiểm tra kết nối mạng rồi thử lại.' }));
     if (turn === latest.current) setState(previous => result.quote ? result : { ...previous, ...result });
     return result;
   }, []);
 
-  useEffect(() => { if (!placed && key !== '[]') void refresh(key, applied, email, gift); }, [key, applied, placed, gift, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!placed && key !== '[]') void refresh(key, applied, email, gift, to); }, [key, applied, placed, gift, to, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function applyVoucher() {
     const code = voucher.trim().toUpperCase();
-    const result = await refresh(key, code || null, email, gift);
+    const result = await refresh(key, code || null, email, gift, to);
     if (result.quote) {
       setApplied(code || null);
       if (code) { const box = document.getElementById('ma-giam-gia')?.getBoundingClientRect(); if (box) starBurst(box.left + box.width / 2, box.top, 24); }
     }
-    else if (applied) { setApplied(null); setState({ ...(await quoteAction(JSON.parse(key), null, email, gift)), error: result.error, field: result.field }); }
+    else if (applied) { setApplied(null); setState({ ...(await quoteAction(JSON.parse(key), null, email, gift, to)), error: result.error, field: result.field }); }
   }
 
   async function submit(previous: ActionState, form: FormData): Promise<OrderState> {
@@ -64,7 +65,7 @@ export function CheckoutForm({ user, addresses, methods, giftFee }: Props) {
       window.location.assign(result.redirect);
       return { ...result, ok: '' };
     }
-    if (result.field === 'total' || result.field === 'voucher') await refresh(key, applied, email, gift);
+    if (result.field === 'total' || result.field === 'voucher') await refresh(key, applied, email, gift, to);
     return result;
   }
 
@@ -100,9 +101,7 @@ export function CheckoutForm({ user, addresses, methods, giftFee }: Props) {
             <Field name="receiver" label="Họ tên người nhận" defaultValue={address?.receiver ?? user?.name} autoComplete="name" maxLength={80} />
             <Field name="phone" label="Số điện thoại" type="tel" defaultValue={address?.phone ?? user?.phone} autoComplete="tel" maxLength={20} />
             {!user && <Field name="email" label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" hint="Để nhận xác nhận và theo dõi đơn hàng" wrapClass="sm:col-span-2" maxLength={120} />}
-            <Field name="street" label="Số nhà, tên đường" defaultValue={address?.street} autoComplete="address-line1" wrapClass="sm:col-span-2" maxLength={150} />
-            <Field name="ward" label="Phường, xã" defaultValue={address?.ward} autoComplete="address-level3" maxLength={80} />
-            <SelectField name="province" label="Tỉnh, thành phố" defaultValue={address?.province ?? ''} autoComplete="address-level1"><option value="" disabled>Chọn tỉnh, thành phố</option>{PROVINCES.map(p => <option key={p}>{p}</option>)}</SelectField>
+            <AddressFields street={address?.street} ward={address?.ward} province={address?.province} onPlace={setTo} />
             <TextField name="note" label="Ghi chú cho người giao hàng (không bắt buộc)" rows={2} maxLength={500} wrapClass="sm:col-span-2" />
             {user && !address && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="save" defaultChecked className="size-4 accent-emerald dark:accent-star" />Lưu địa chỉ này cho lần sau</label>}
           </div>
@@ -147,12 +146,14 @@ export function CheckoutForm({ user, addresses, methods, giftFee }: Props) {
         {quote && (
           <dl className="mt-4 space-y-2 border-t border-line pt-4 tabular-nums">
             <div className="flex justify-between"><dt>Tạm tính</dt><dd>{money(quote.subtotal)}</dd></div>
-            <div className="flex justify-between"><dt>Phí giao hàng</dt><dd>{quote.shipping ? money(quote.shipping) : 'Miễn phí'}</dd></div>
+            {quote.bundles.map(b => <div key={b.id} className="flex justify-between gap-3 text-leaf"><dt className="flex gap-1.5"><Layers size={17} aria-hidden className="mt-1 shrink-0" />{b.name}{b.sets > 1 && ` x${b.sets}`}</dt><dd>-{money(b.amount)}</dd></div>)}
+            <div className="flex justify-between"><dt>Phí giao hàng{quote.shipping > 0 && quote.basis === 'ghn' && <span className="flex items-center gap-1.5 text-xs text-ink-soft"><Truck size={13} aria-hidden />Giao Hàng Nhanh báo theo địa chỉ</span>}{quote.shipping > 0 && quote.basis === 'uoc' && <span className="block text-xs text-ink-soft">Chọn phường để tính đúng phí</span>}</dt><dd key={quote.shipping} className="animate-lat-so">{quote.shipping ? money(quote.shipping) : 'Miễn phí'}</dd></div>
             {quote.gift > 0 && <div className="flex justify-between"><dt>Gói quà</dt><dd>{money(quote.gift)}</dd></div>}
             {quote.discount > 0 && <div className="flex justify-between text-leaf"><dt>Giảm giá</dt><dd>-{money(quote.discount)}</dd></div>}
             <div className="flex justify-between border-t border-line pt-3 text-2xl font-bold"><dt>Tổng cộng</dt><dd className="text-ruby" data-testid="tong-cong">{money(quote.total)}</dd></div>
           </dl>
         )}
+        {quote?.preorder && <p className="mt-4 flex gap-2.5 rounded-xl bg-star-soft px-4 py-3 text-sm"><CalendarClock size={18} aria-hidden className="mt-0.5 shrink-0" />Trong đơn có sách đặt trước. Cả đơn được giao sau ngày phát hành {quote.preorder}.</p>}
         {cartError && <p role="alert" className="mt-4 rounded-xl bg-ruby-soft px-4 py-3 text-sm text-ruby-deep">{cartError} <Link href="/gio-hang" className="link">Xem giỏ hàng</Link></p>}
         <SubmitButton className="btn-primary mt-5 w-full" disabled={!quote || Boolean(cartError)}>Đặt hàng</SubmitButton>
         <p className="mt-3 text-xs text-ink-soft">Khi đặt hàng, bạn đồng ý với <Link href="/chinh-sach/dieu-khoan" className="underline">điều khoản sử dụng</Link>.</p>

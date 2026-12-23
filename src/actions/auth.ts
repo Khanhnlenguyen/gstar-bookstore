@@ -5,13 +5,15 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
 import { attempt, fields, read, type ActionState } from '@/lib/action';
-import { clientIp, getUser, signIn, signOut } from '@/lib/auth';
+import { clientIp, dropTicket, enter, getUser, readTicket, signIn, signOut } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { users, type User } from '@/lib/db/schema';
 import { UserError } from '@/lib/errors';
 import { resetMail, sendMail, verifyMail } from '@/lib/mail';
 import * as accounts from '@/lib/services/accounts';
+import { isTeam } from '@/lib/permissions';
 import { hitLimit } from '@/lib/services/rate-limit';
+import { passSecondStep } from '@/lib/services/two-factor';
 import { safePath } from '@/lib/text';
 
 async function mailVerification(user: User) {
@@ -27,6 +29,7 @@ export async function registerAction(_: ActionState, form: FormData): Promise<Ac
   return attempt(async () => {
     const input = read(newAccount, form);
     const user = await accounts.register(await getDb(), input, await clientIp());
+    if (form.get('marketing')) await (await getDb()).update(users).set({ marketing: true }).where(eq(users.id, user.id));
     await mailVerification(user);
     await signIn(user.id);
     redirect(safePath(form.get('next'), '/tai-khoan'));
@@ -37,8 +40,17 @@ export async function loginAction(_: ActionState, form: FormData): Promise<Actio
   return attempt(async () => {
     const { email, password } = read(z.object({ email: fields.email, password: z.string().min(1, 'Vui lòng nhập mật khẩu.').max(128) }), form);
     const user = await accounts.login(await getDb(), email, password, await clientIp());
+    redirect(await enter(user, safePath(form.get('next'), '')));
+  });
+}
+
+/** Bước hai của đăng nhập: mã trong ứng dụng xác thực hoặc mã dự phòng */
+export async function secondStepAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await passSecondStep(await getDb(), await readTicket(), String(form.get('code') ?? '').slice(0, 20));
+    await dropTicket();
     await signIn(user.id);
-    redirect(safePath(form.get('next'), user.role === 'admin' ? '/admin' : '/tai-khoan'));
+    redirect(safePath(form.get('next'), isTeam(user) ? '/admin' : '/tai-khoan'));
   });
 }
 

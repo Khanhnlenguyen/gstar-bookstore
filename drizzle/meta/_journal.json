@@ -15,6 +15,13 @@
       "when": 1798019494020,
       "tag": "0001_cua_hang_moi",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798032944999,
+      "tag": "0002_van_hanh",
+      "breakpoints": true
     }
   ]
 }

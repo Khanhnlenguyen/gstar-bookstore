@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS = {
   giftFee: 15_000,
   contactEmail: '',
   contactPhone: '',
+  /** Hiệu ứng theo mùa: tự động theo ngày, hoặc chọn sẵn một kiểu */
+  season: 'tu-dong' as 'tu-dong' | 'noel' | 'tet' | 'tat',
 };
 export type Settings = typeof DEFAULT_SETTINGS;
 

@@ -1,6 +1,6 @@
 import { asc, eq, inArray, and } from 'drizzle-orm';
 import type { DB, Tx } from '../db';
-import { books, cartItems } from '../db/schema';
+import { books, cartItems, users } from '../db/schema';
 import type { CartItem } from './orders';
 
 const MAX = 20;
@@ -16,6 +16,7 @@ export async function replaceCart(db: DB, userId: number, items: CartItem[]): Pr
     await tx.delete(cartItems).where(eq(cartItems.userId, userId));
     const rows = items.filter(i => valid.has(i.id)).map((i, position) => ({ userId, bookId: i.id, quantity: i.quantity, position }));
     if (rows.length) await tx.insert(cartItems).values(rows).onConflictDoNothing();
+    await tx.update(users).set({ cartTouchedAt: rows.length ? new Date() : null }).where(eq(users.id, userId));
   });
 }
 

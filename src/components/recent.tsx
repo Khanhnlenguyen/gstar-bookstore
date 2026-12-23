@@ -4,15 +4,17 @@ import { useEffect, useState } from 'react';
 import { cartBooks } from '@/actions/shop';
 import type { BookCardData } from '@/lib/queries';
 import { BookGrid } from './book-card';
+import { trackBook } from './track';
 
 const KEY = 'gstar-da-xem';
-const readSeen = (): number[] => { try { const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x)).slice(0, 12) : []; } catch { return []; } };
+export const readSeen = (): number[] => { try { const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x)).slice(0, 12) : []; } catch { return []; } };
 
 /** Sách khách đã mở gần đây, chỉ lưu trên máy của khách */
 export function RecentBooks({ current }: { current?: number }) {
   const [books, setBooks] = useState<BookCardData[]>([]);
   useEffect(() => {
     const seen = readSeen();
+    if (current) trackBook(current);
     if (current) { try { localStorage.setItem(KEY, JSON.stringify([current, ...seen.filter(i => i !== current)].slice(0, 12))); } catch { /* bỏ qua */ } }
     const wanted = seen.filter(i => i !== current).slice(0, 5);
     if (!wanted.length) return;

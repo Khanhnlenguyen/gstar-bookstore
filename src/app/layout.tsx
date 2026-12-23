@@ -6,6 +6,7 @@ import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource-variable/literata/opsz.css';
 import './globals.css';
 import { Toaster } from '@/components/toaster';
+import { ErrorCatcher } from '@/components/track';
 import { siteUrl } from '@/lib/env';
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Toaster />
+        <ErrorCatcher />
       </body>
     </html>
   );

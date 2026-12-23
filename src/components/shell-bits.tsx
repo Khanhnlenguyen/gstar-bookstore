@@ -52,7 +52,7 @@ export function ScrollTop() {
   }, []);
   return (
     <button ref={button} type="button" data-on="false" aria-label="Lên đầu trang" onClick={() => window.scrollTo({ top: 0 })}
-      className="no-print group fixed right-4 bottom-20 z-30 grid size-14 place-items-center rounded-full bg-night shadow-xl transition duration-300 data-[on=false]:invisible data-[on=false]:translate-y-6 data-[on=false]:opacity-0 md:bottom-6">
+      className="no-print group fixed right-5 bottom-40 z-30 grid size-14 place-items-center rounded-full bg-night shadow-xl transition duration-300 data-[on=false]:invisible data-[on=false]:translate-y-6 data-[on=false]:opacity-0 md:bottom-26">
       <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden><circle cx="18" cy="18" r="16" fill="none" stroke="rgb(255 255 255 / .18)" strokeWidth="2.4" /><circle className="scroll-ring" cx="18" cy="18" r="16" fill="none" stroke="#ffd91f" strokeWidth="2.4" strokeLinecap="round" pathLength="100" strokeDasharray="100" /></svg>
       <img src="/star.png" alt="" className="h-7 transition-transform duration-300 group-hover:-translate-y-1" />
     </button>

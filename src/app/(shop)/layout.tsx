@@ -8,24 +8,32 @@ import { MegaMenu } from '@/components/mega-menu';
 import { SearchBox } from '@/components/search-box';
 import { BottomBar, MobileMenu, NavLink, PageMotion, ScrollTop } from '@/components/shell-bits';
 import { Stardust } from '@/components/stardust';
+import { Assistant } from '@/components/assistant';
+import { Garland } from '@/components/season';
+import { TrackPage } from '@/components/track';
 import { getUser } from '@/lib/auth';
-import { currentFlashSale, findBooks, getCategories, getCollections, unreadCount } from '@/lib/queries';
+import { aiConfig } from '@/lib/env';
+import { isTeam } from '@/lib/permissions';
+import { seasonNow } from '@/lib/season';
+import { currentFlashSale, findBooks, getBundles, getCategories, getCollections, unreadCount } from '@/lib/queries';
 import { getSettings } from '@/lib/settings';
 import { money } from '@/lib/text';
 
 export default async function ShopLayout({ children }: { children: ReactNode }) {
-  const [user, categories, settings, collections, flash] = await Promise.all([getUser(), getCategories(), getSettings(), getCollections(), currentFlashSale()]);
+  const [user, categories, settings, collections, flash, bundles] = await Promise.all([getUser(), getCategories(), getSettings(), getCollections(), currentFlashSale(), getBundles()]);
+  const season = seasonNow(settings.season);
+  const team = user ? isTeam(user) : false;
   const shown = categories.filter(c => c.total > 0);
   const [groups, unread] = await Promise.all([
     Promise.all(shown.slice(0, 6).map(async c => ({ slug: c.slug, name: c.name, total: c.total, books: (await findBooks({ category: c.slug, sort: 'ban-chay', perPage: 5 })).items.map(({ slug, title, image }) => ({ slug, title, image })) }))),
     user ? unreadCount(user.id) : 0,
   ]);
-  const account = user ? (user.role === 'admin' ? '/admin' : '/tai-khoan') : '/dang-nhap';
+  const account = user ? (team ? '/admin' : '/tai-khoan') : '/dang-nhap';
   const news = [
     settings.announcement, settings.freeShippingFrom > 0 && `Miễn phí giao hàng cho đơn từ ${money(settings.freeShippingFrom)}`, flash?.running && `${flash.sale.name}: flash sale đang mở`,
-    'Tích sao mỗi lần mua, đổi mã giảm giá', `Gói quà kèm thiệp in lời nhắn của bạn, chỉ ${money(settings.giftFee)}`,
+    bundles[0] && `Mua trọn bộ, giảm đến ${Math.max(...bundles.map(b => b.percent))}%`, 'Tích sao mỗi lần mua, đổi mã giảm giá', `Gói quà kèm thiệp in lời nhắn của bạn, chỉ ${money(settings.giftFee)}`,
   ].filter((t): t is string => Boolean(t));
-  const nav: [string, string][] = [['/flash-sale', 'Flash sale'], ['/bo-suu-tap', 'Bộ sưu tập'], ['/tac-gia', 'Tác giả'], ['/khuyen-mai', 'Mã giảm giá'], ['/tim-sach-hop-ban', 'Tìm sách hợp bạn'], ['/goc-doc-sach', 'Góc đọc sách']];
+  const nav: [string, string][] = [['/flash-sale', 'Flash sale'], ...(bundles.length ? [['/combo', 'Combo'] as [string, string]] : []), ['/bo-suu-tap', 'Bộ sưu tập'], ['/tac-gia', 'Tác giả'], ['/khuyen-mai', 'Mã giảm giá'], ['/tim-sach-hop-ban', 'Tìm sách hợp bạn'], ['/goc-doc-sach', 'Góc đọc sách']];
   const mobile: [string, string][] = [['/sach', 'Tất cả sách'], ...shown.map((c): [string, string] => [`/sach?the-loai=${c.slug}`, c.name]), ...nav, ['/tra-cuu', 'Tra cứu đơn hàng']];
   const ideas = [...collections.slice(0, 4).map(c => ({ label: c.name, href: `/bo-suu-tap/${c.slug}` })), { label: 'Đang giảm giá', href: '/sach?sap-xep=giam-gia' }];
   return (
@@ -53,7 +61,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
             <LampButton />
             {user && <Link href="/tai-khoan/thong-bao" className="btn-icon relative hidden hover:bg-white/10 hover:text-star xs:grid" aria-label={unread ? `Thông báo, ${unread} tin mới` : 'Thông báo'}><Bell size={21} />{unread > 0 && <span aria-hidden className="absolute top-1.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-ruby px-1 text-[0.65rem] font-bold">{unread}</span>}</Link>}
             <Link href={account} className="hidden min-h-11 items-center gap-2 rounded-full px-3 font-medium hover:bg-white/10 hover:text-star xs:flex">
-              <UserRound size={21} aria-hidden /><span className="sr-only lg:not-sr-only lg:max-w-28 lg:truncate">{user ? (user.role === 'admin' ? 'Quản trị' : user.name.split(' ').at(-1)) : 'Đăng nhập'}</span>
+              <UserRound size={21} aria-hidden /><span className="sr-only lg:not-sr-only lg:max-w-28 lg:truncate">{user ? (team ? 'Quản trị' : user.name.split(' ').at(-1)) : 'Đăng nhập'}</span>
             </Link>
             <CartButton shippingFee={settings.shippingFee} freeShippingFrom={settings.freeShippingFrom} />
           </div>
@@ -64,6 +72,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
           <MegaMenu groups={groups} collections={collections.map(({ slug, name }) => ({ slug, name }))} />
           <nav aria-label="Trang chính" className="grow"><ul className="flex gap-7">{nav.map(([href, label]) => <li key={href}><NavLink href={href} className="underline-grow block py-3 text-[0.95rem] font-medium text-white/85 hover:text-star aria-[current]:text-star">{label}</NavLink></li>)}<li className="ml-auto"><NavLink href="/tra-cuu" className="block py-3 text-[0.95rem] text-white/70 hover:text-star">Tra cứu đơn hàng</NavLink></li></ul></nav>
         </div>
+        {season && <Garland season={season} />}
       </div>
       <main id="noi-dung" className="grow"><PageMotion>{children}</PageMotion></main>
       <footer className="no-print relative mt-24 overflow-hidden bg-night text-white/80">
@@ -75,12 +84,14 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
             {(settings.contactEmail || settings.contactPhone) && <p className="mt-3 text-sm">{settings.contactEmail && <a href={`mailto:${settings.contactEmail}`} className="block hover:text-star">{settings.contactEmail}</a>}{settings.contactPhone}</p>}
           </div>
           <FooterList title="Mua sách" links={[['/sach', 'Tất cả sách'], ...shown.map((c): [string, string] => [`/sach?the-loai=${c.slug}`, c.name]), ['/bo-suu-tap', 'Bộ sưu tập'], ['/tac-gia', 'Tác giả']]} />
-          <FooterList title="Ưu đãi" links={[['/flash-sale', 'Flash sale'], ['/khuyen-mai', 'Mã giảm giá'], ['/tai-khoan/sao-thuong', 'Sao thưởng'], ['/tim-sach-hop-ban', 'Tìm sách hợp bạn'], ['/goc-doc-sach', 'Góc đọc sách']]} />
+          <FooterList title="Ưu đãi" links={[['/flash-sale', 'Flash sale'], ['/combo', 'Combo trọn bộ'], ['/khuyen-mai', 'Mã giảm giá'], ['/tai-khoan/sao-thuong', 'Sao thưởng'], ['/tim-sach-hop-ban', 'Tìm sách hợp bạn'], ['/goc-doc-sach', 'Góc đọc sách']]} />
           <FooterList title="Hỗ trợ" links={[['/tra-cuu', 'Tra cứu đơn hàng'], ['/chinh-sach/giao-hang', 'Giao hàng và thanh toán'], ['/chinh-sach/doi-tra', 'Đổi trả và hoàn tiền'], ['/chinh-sach/sao-thuong', 'Sao thưởng và flash sale'], ['/chinh-sach/bao-mat', 'Bảo mật thông tin'], ['/chinh-sach/dieu-khoan', 'Điều khoản sử dụng'], ['/gioi-thieu', 'Giới thiệu'], ['/lien-he', 'Liên hệ']]} />
         </div>
         <p className="relative border-t border-white/15 px-4 py-5 text-center text-sm">Hình ảnh và nội dung sách thuộc về tác giả và nhà xuất bản.</p>
       </footer>
+      <TrackPage />
       <ScrollTop />
+      <Assistant smart={Boolean(aiConfig())} />
       <BottomBar account={account} />
     </div>
   );

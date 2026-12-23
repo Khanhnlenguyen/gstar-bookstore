@@ -5,17 +5,19 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { attempt, fields, read, type ActionState } from '@/lib/action';
 import { requireUser, signIn } from '@/lib/auth';
+import { disableTotp, enableTotp } from '@/lib/services/two-factor';
 import { getDb } from '@/lib/db';
 import { addresses, notifications, users } from '@/lib/db/schema';
 import { UserError } from '@/lib/errors';
 import { PROVINCES } from '@/lib/provinces';
+import { isWard } from '@/lib/wards';
 import { changePassword } from '@/lib/services/accounts';
 import { checkIn, redeem } from '@/lib/services/stars';
 
 export async function profileAction(_: ActionState, form: FormData): Promise<ActionState> {
   return attempt(async () => {
     const user = await requireUser('/tai-khoan/ho-so');
-    const input = read(z.object({ name: fields.name, phone: z.union([z.literal(''), fields.phone]) }), form);
+    const input = read(z.object({ name: fields.name, phone: z.union([z.literal(''), fields.phone]), marketing: z.string().optional().transform(Boolean) }), form);
     await (await getDb()).update(users).set(input).where(eq(users.id, user.id));
     revalidatePath('/', 'layout');
     return 'Đã lưu thông tin.';
@@ -38,8 +40,8 @@ export async function addressAction(_: ActionState, form: FormData): Promise<Act
     const user = await requireUser('/tai-khoan/dia-chi');
     const { id, isDefault, ...input } = read(z.object({
       id: z.coerce.number().int().optional(), receiver: fields.name, phone: fields.phone, street: fields.line('số nhà, tên đường', 150, 5),
-      ward: fields.line('phường, xã', 80, 2), province: z.enum(PROVINCES, { error: 'Vui lòng chọn tỉnh, thành phố.' }), isDefault: z.string().optional(),
-    }), form);
+      ward: z.string().min(1, 'Vui lòng chọn phường, xã trong danh sách.').max(80), province: z.enum(PROVINCES, { error: 'Vui lòng chọn tỉnh, thành phố.' }), isDefault: z.string().optional(),
+    }).refine(v => isWard(v.province, v.ward), { path: ['ward'], message: 'Vui lòng chọn phường, xã trong danh sách.' }), form);
     const db = await getDb();
     await db.transaction(async tx => {
       const mine = await tx.select().from(addresses).where(eq(addresses.userId, user.id));
@@ -91,5 +93,23 @@ export async function readAllAction(): Promise<ActionState> {
     const user = await requireUser('/tai-khoan/thong-bao');
     await (await getDb()).update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, user.id), isNull(notifications.readAt)));
     revalidatePath('/', 'layout');
+  });
+}
+
+/** Trả về mã dự phòng trong lời nhắn. Mã chỉ hiện một lần, máy chủ chỉ giữ bản băm. */
+export async function enableTwoFactorAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/bao-mat');
+    const codes = await enableTotp(await getDb(), user, String(form.get('secret') ?? ''), String(form.get('code') ?? ''));
+    return codes.join(' ');
+  });
+}
+
+export async function disableTwoFactorAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/bao-mat');
+    await disableTotp(await getDb(), user, String(form.get('code') ?? ''));
+    revalidatePath('/tai-khoan', 'layout');
+    return 'Đã tắt xác thực hai lớp.';
   });
 }

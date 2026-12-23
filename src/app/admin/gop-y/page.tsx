@@ -3,13 +3,13 @@ import { replyAction } from '@/actions/admin';
 import { ActionForm, SubmitButton, TextField } from '@/components/form';
 import { Empty } from '@/components/ui';
 import { listMessages } from '@/lib/admin-queries';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { formatDateTime } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Góp ý' };
 
 export default async function AdminMessages() {
-  await requireAdmin();
+  await requireStaff('khach-hang');
   const messages = await listMessages();
   return (
     <>

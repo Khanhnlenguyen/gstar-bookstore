@@ -51,6 +51,7 @@ async function open(): Promise<DB> {
   await local.migrate();
   await (await import('./seed')).seed(local.db);
   await (await import('./seed-extras')).seedExtras(local.db);
+  await (await import('./seed-more')).seedMore(local.db);
   return local.db;
 }
 

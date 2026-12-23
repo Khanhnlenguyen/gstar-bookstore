@@ -1,0 +1,33 @@
+name: Kiểm thử
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-thu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kiểm tra kiểu dữ liệu
+        run: npm run typecheck
+      - name: Kiểm tra quy tắc viết mã
+        run: npm run lint
+      - name: Chạy kiểm thử
+        run: npm test
+      - name: Đóng gói website
+        run: npm run build

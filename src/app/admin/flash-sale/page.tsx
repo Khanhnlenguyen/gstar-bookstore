@@ -3,13 +3,13 @@ import { deleteFlashItemAction, deleteFlashSaleAction } from '@/actions/admin';
 import { FlashItemForm, FlashSaleForm } from '@/components/admin-forms';
 import { ActionForm, SubmitButton } from '@/components/form';
 import { bookOptions, listFlashSales } from '@/lib/admin-queries';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { formatDateTime, money } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Flash sale' };
 
 export default async function AdminFlashSales() {
-  await requireAdmin();
+  await requireStaff('khuyen-mai');
   const [sales, options] = await Promise.all([listFlashSales(), bookOptions()]);
   const now = new Date();
   const start = new Date(Math.ceil(now.getTime() / 3600_000) * 3600_000);

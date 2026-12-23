@@ -1,0 +1,39 @@
+name: Sao lưu hằng tuần
+
+on:
+  schedule:
+    - cron: '23 19 * * 6' # 2 giờ 23 sáng Chủ nhật theo giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sao-luu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Kiểm tra khóa
+        id: khoa
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$BACKUP_PASSWORD" ]; then echo "co=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Chưa có DATABASE_URL và BACKUP_PASSWORD nên bỏ qua sao lưu."; fi
+      - if: steps.khoa.outputs.co
+        uses: actions/checkout@v4
+      - if: steps.khoa.outputs.co
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.khoa.outputs.co
+        run: npm ci
+      - if: steps.khoa.outputs.co
+        run: npm run sao-luu -- gstar.saoluu
+      - if: steps.khoa.outputs.co
+        uses: actions/upload-artifact@v4
+        with:
+          name: gstar-sao-luu-${{ github.run_id }}
+          path: gstar.saoluu
+          retention-days: 90

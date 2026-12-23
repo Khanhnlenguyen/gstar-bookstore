@@ -2,6 +2,7 @@
 import { connectPostgres } from '../src/lib/db';
 import { seed } from '../src/lib/db/seed';
 import { seedExtras } from '../src/lib/db/seed-extras';
+import { seedMore } from '../src/lib/db/seed-more';
 
 async function main() {
   // Ưu tiên kết nối trực tiếp của Neon vì migration cần giữ khóa trong suốt phiên
@@ -15,6 +16,7 @@ async function main() {
     await pg.migrate();
     console.log((await seed(pg.db)) ? 'Đã tạo bảng và nạp 40 cuốn sách.' : 'Cơ sở dữ liệu đã được cập nhật.');
     if (await seedExtras(pg.db)) console.log('Đã thêm bộ sưu tập, bài viết và một đợt flash sale mẫu.');
+    if (await seedMore(pg.db)) console.log('Đã thêm combo, trang đọc thử và phiếu nhập mẫu.');
   } finally {
     await pg.close();
   }

@@ -3,7 +3,9 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { getDb } from './db';
 import type { User } from './db/schema';
+import { can, isTeam, type Permission } from './permissions';
 import { createSession, endSession, findSession, SESSION_DAYS } from './services/accounts';
+import { issueTicket } from './services/two-factor';
 
 const COOKIE = 'gstar_session';
 
@@ -22,6 +24,34 @@ export async function requireAdmin(): Promise<User> {
   if (user.role !== 'admin') notFound();
   return user;
 }
+
+/** Nhân viên được giao việc này, hoặc quản trị viên */
+export async function requireStaff(permission: Permission): Promise<User> {
+  const user = await requireUser('/admin');
+  if (!can(user, permission)) notFound();
+  return user;
+}
+
+export async function requireTeam(): Promise<User> {
+  const user = await requireUser('/admin');
+  if (!isTeam(user)) notFound();
+  return user;
+}
+
+const TICKET = 'gstar_2fa';
+export const readTicket = async () => (await cookies()).get(TICKET)?.value ?? '';
+
+/** Mật khẩu hoặc Google đã đúng. Tài khoản bật xác thực hai lớp phải qua thêm một bước mới có phiên đăng nhập. */
+export async function enter(user: User, next: string): Promise<string> {
+  if (!user.totpEnabledAt) {
+    await signIn(user.id);
+    return next || (isTeam(user) ? '/admin' : '/tai-khoan');
+  }
+  (await cookies()).set(TICKET, await issueTicket(await getDb(), user.id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 600 });
+  return `/dang-nhap/xac-thuc${next ? `?tiep=${encodeURIComponent(next)}` : ''}`;
+}
+
+export const dropTicket = async () => { (await cookies()).delete(TICKET); };
 
 export async function signIn(userId: number) {
   const token = await createSession(await getDb(), userId);

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/lib/cart-store';
 import { money } from '@/lib/text';
-import { CartLine, ShippingGoal, useCartBooks } from './cart-view';
+import { AlmostBundle, BundleSavings, CartLine, ShippingGoal, useCartBooks } from './cart-view';
 
 /** Nút giỏ hàng trên đầu trang, bấm vào thì mở ngăn kéo bên phải */
 export function CartButton({ shippingFee, freeShippingFrom }: { shippingFee: number; freeShippingFrom: number }) {
@@ -42,11 +42,11 @@ export function CartButton({ shippingFee, freeShippingFrom }: { shippingFee: num
 }
 
 function Drawer({ close, shippingFee, freeShippingFrom }: { close: () => void; shippingFee: number; freeShippingFrom: number }) {
-  const { items, lines, subtotal, loading, failed } = useCartBooks();
+  const { items, lines, subtotal, hits, saved, almost, loading, failed } = useCartBooks();
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-line px-5 py-3"><h2 className="text-xl">Giỏ hàng</h2><button type="button" onClick={close} className="btn-icon hover:bg-mist" aria-label="Đóng giỏ hàng"><X /></button></div>
-      {items.length > 0 && !loading && <div className="border-b border-line bg-mist px-5 py-4"><ShippingGoal subtotal={subtotal} fee={shippingFee} from={freeShippingFrom} /></div>}
+      {items.length > 0 && !loading && <div className="border-b border-line bg-mist px-5 py-4"><ShippingGoal subtotal={subtotal - saved} fee={shippingFee} from={freeShippingFrom} /></div>}
       <div className="grow overflow-y-auto px-5">
         {failed ? <p className="py-10 text-center text-ink-soft">Chưa tải được giỏ hàng. Kiểm tra kết nối mạng rồi thử lại.</p>
           : loading ? <div className="space-y-4 py-5"><div className="skeleton h-24" /><div className="skeleton h-24" /><span className="sr-only">Đang tải giỏ hàng</span></div>
@@ -55,7 +55,8 @@ function Drawer({ close, shippingFee, freeShippingFrom }: { close: () => void; s
       </div>
       {items.length > 0 && (
         <div className="border-t border-line px-5 py-4">
-          <p className="flex items-baseline justify-between"><span>Tạm tính</span><b className="font-display text-2xl tabular-nums">{money(subtotal)}</b></p>
+          <div className="mb-3 space-y-3 empty:hidden"><AlmostBundle almost={almost} /><BundleSavings hits={hits} /></div>
+          <p className="flex items-baseline justify-between"><span>Tạm tính</span><b className="font-display text-2xl tabular-nums">{money(subtotal - saved)}</b></p>
           <div className="mt-3 grid grid-cols-2 gap-3"><Link href="/gio-hang" onClick={close} className="btn btn-line">Xem giỏ hàng</Link><Link href="/thanh-toan" onClick={close} className="btn btn-primary">Thanh toán</Link></div>
         </div>
       )}

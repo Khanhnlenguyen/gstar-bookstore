@@ -1,6 +1,6 @@
 {
   "name": "gstar-bookstore",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "author": "Nguyễn Lê Nguyên Khánh",
   "engines": {
@@ -13,13 +13,16 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "sao-luu": "tsx scripts/sao-luu.ts",
+    "khoi-phuc": "tsx scripts/khoi-phuc.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.95.0",
     "next": "^16.5.3",
     "nodemailer": "^11.1.0",
@@ -27,6 +30,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
+    "uqr": "^0.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

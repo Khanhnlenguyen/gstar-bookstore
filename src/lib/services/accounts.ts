@@ -42,7 +42,7 @@ export async function login(db: DB, email: string, password: string, ip: string)
   // Email không tồn tại vẫn tính toán như bình thường, để thời gian phản hồi không làm lộ email nào có tài khoản
   dummyHash ??= hashPassword(newToken());
   const ok = await verifyPassword(password, user?.passwordHash ?? await dummyHash);
-  if (!user || !ok) throw new UserError('Email hoặc mật khẩu không đúng.');
+  if (!user || !ok) throw new UserError('Email hoặc mật khẩu không đúng. Nếu bạn tạo tài khoản bằng Google, hãy bấm “Đăng nhập với Google” hoặc “Quên mật khẩu” để đặt mật khẩu.');
   if (user.locked) throw new UserError('Tài khoản này đã bị khóa. Vui lòng liên hệ nhà sách.');
   await clearLimit(db, key);
   return user;
@@ -87,6 +87,7 @@ export async function resetPassword(db: DB, token: string, password: string) {
 
 export async function changePassword(db: DB, user: User, current: string, next: string) {
   await hitLimit(db, `password:${user.id}`, 5, 300);
+  if (!user.passwordHash) throw new UserError('Tài khoản này đăng nhập bằng Google nên chưa có mật khẩu. Hãy đăng xuất rồi dùng “Quên mật khẩu” để đặt mật khẩu.', 'current');
   if (!await verifyPassword(current, user.passwordHash)) throw new UserError('Mật khẩu hiện tại không đúng.', 'current');
   const passwordHash = await hashPassword(next);
   await db.transaction(async tx => {

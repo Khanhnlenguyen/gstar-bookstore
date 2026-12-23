@@ -25,7 +25,7 @@ export function ActionForm({ action, children, className, confirm: question, res
   useEffect(() => {
     if (!result.stamp) return;
     if (result.error) {
-      if (result.field) form.current?.querySelector<HTMLElement>(`[name="${CSS.escape(result.field)}"]`)?.focus();
+      if (result.field) form.current?.querySelector<HTMLElement>(`[data-field="${CSS.escape(result.field)}"], [name="${CSS.escape(result.field)}"]:not([type="hidden"], [hidden])`)?.focus();
       return;
     }
     if (result.ok && !inlineSuccess) toast(result.ok);
@@ -37,7 +37,7 @@ export function ActionForm({ action, children, className, confirm: question, res
     <Context.Provider value={{ state, pending }}>
       <form
         ref={form} className={className} noValidate
-        onInput={event => { if (result.field && (event.target as HTMLInputElement).name === result.field) setFixed(result.stamp); }}
+        onInput={event => { if (result.field && [(event.target as HTMLElement).dataset.field, (event.target as HTMLInputElement).name].includes(result.field)) setFixed(result.stamp); }}
         onSubmit={event => {
           // Tự gửi thay vì để React xử lý, vì React xóa trắng các ô sau khi gửi kể cả khi có lỗi
           event.preventDefault();
@@ -72,7 +72,7 @@ export function SubmitButton({ children, className = 'btn-primary', ...props }: 
   );
 }
 
-function useField(name: string) {
+export function useField(name: string) {
   const { state } = useContext(Context);
   const id = useId();
   const error = state.field === name ? state.error : undefined;

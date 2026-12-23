@@ -40,3 +40,33 @@ export function mailConfig() {
   const port = Number(get('SMTP_PORT') ?? 465);
   return { user, pass, port, host: get('SMTP_HOST') ?? 'smtp.gmail.com', from: get('MAIL_FROM') ?? user };
 }
+
+/** Giao Hàng Nhanh: phí giao theo địa chỉ, tạo vận đơn, theo dõi đơn */
+export function ghnConfig() {
+  const token = get('GHN_TOKEN');
+  const shopId = Number(get('GHN_SHOP_ID'));
+  if (!token || !Number.isInteger(shopId) || shopId <= 0) return null;
+  const endpoint = (get('GHN_ENDPOINT') ?? 'https://online-gateway.ghn.vn').replace(/\/+$/, '');
+  return { token, shopId, endpoint, sandbox: endpoint.includes('dev-'), webhookSecret: get('GHN_WEBHOOK_SECRET') };
+}
+
+/** SePay báo khi có tiền vào tài khoản ngân hàng. Dùng một trong hai cách xác thực. */
+export function sepayConfig() {
+  const secret = get('SEPAY_WEBHOOK_SECRET');
+  const apiKey = get('SEPAY_API_KEY');
+  return secret || apiKey ? { secret, apiKey } : null;
+}
+
+export function googleConfig() {
+  const clientId = get('GOOGLE_CLIENT_ID');
+  const clientSecret = get('GOOGLE_CLIENT_SECRET');
+  return clientId && clientSecret ? { clientId, clientSecret, authUrl: get('GOOGLE_AUTH_URL') ?? 'https://accounts.google.com/o/oauth2/v2/auth', tokenUrl: get('GOOGLE_TOKEN_URL') ?? 'https://oauth2.googleapis.com/token' } : null;
+}
+
+/** Trợ lý sách dùng mô hình ngôn ngữ qua giao diện chat/completions. Chưa có khóa thì trợ lý trả lời theo luật có sẵn. */
+export function aiConfig() {
+  const key = get('AI_API_KEY');
+  const model = get('AI_MODEL');
+  const baseUrl = get('AI_BASE_URL')?.replace(/\/+$/, '');
+  return key && model && baseUrl ? { key, model, baseUrl } : null;
+}

@@ -1,9 +1,9 @@
 import type { DB } from './db';
-import { emails, orderItems, type Order, type OrderItem } from './db/schema';
+import { emails, orderItems, shipments, type Order, type OrderItem } from './db/schema';
 import { eq } from 'drizzle-orm';
 import { mailConfig, siteUrl } from './env';
 import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from './order-status';
-import { money } from './text';
+import { formatDate, money } from './text';
 
 type Mail = { to: string; subject: string; html: string; text: string };
 
@@ -69,18 +69,26 @@ export const replyMail = (to: string, name: string, question: string, reply: str
 export const restockMail = (to: string, title: string, slug: string) => simple(to, `“${title}” đã có hàng`,
   [`Cuốn sách bạn chờ, “${title}”, vừa về kho. Số lượng có hạn nên bạn hãy đặt sớm.`], { label: 'Xem sách', url: `${siteUrl()}/sach/${slug}` });
 
+export const returnMail = (order: Order, code: string, news: string) => simple(order.email, `Đổi trả ${code}`,
+  [`Chào ${order.receiver}, yêu cầu đổi trả ${code} của đơn ${order.code} vừa được cập nhật.`, news], { label: 'Xem đơn hàng', url: `${orderUrl(order)}#doi-tra` });
+
+/** Chỉ gửi cho thành viên đã đồng ý nhận email ưu đãi, có sẵn đường dẫn để tắt */
+export const cartMail = (to: string, name: string, titles: string[]) => simple(to, 'Giỏ hàng của bạn vẫn còn đây',
+  [`Chào ${name}, bạn còn ${titles.length} đầu sách trong giỏ hàng: ${titles.slice(0, 5).map(t => `“${t}”`).join(', ')}${titles.length > 5 ? ' và một số cuốn khác' : ''}.`, 'Giỏ hàng không giữ chỗ tồn kho, nên bạn hãy đặt sớm nếu thật sự thích.', `Không muốn nhận thư này nữa? Hãy bỏ chọn “Nhận email” ở ${siteUrl()}/tai-khoan/ho-so.`],
+  { label: 'Xem giỏ hàng', url: `${siteUrl()}/gio-hang` });
+
 export const orderUrl = (order: Order) => `${siteUrl()}/don-hang/${order.code}?key=${order.accessKey}`;
 
 function orderMail(order: Order, items: OrderItem[], subject: string, intro: string): Mail {
   const cell = 'padding:8px 0;border-bottom:1px solid #d9e6e1';
   const row = (label: string, value: string, bold = false) => `<tr><td style="padding:4px 0${bold ? ';font-weight:bold' : ''}">${escapeHtml(label)}</td><td align="right" style="padding:4px 0${bold ? ';font-weight:bold;color:#d4144f' : ''}">${escapeHtml(value)}</td></tr>`;
   const sums: [string, string, boolean?][] = [
-    ['Tạm tính', money(order.subtotal)], ['Phí giao hàng', money(order.shipping)],
+    ['Tạm tính', money(order.subtotal)], ...(order.bundleDiscount ? [[`Combo ${order.bundleNote}`, `-${money(order.bundleDiscount)}`] as [string, string]] : []), ['Phí giao hàng', money(order.shipping)],
     ...(order.giftWrap ? [['Gói quà', money(order.giftFee)] as [string, string]] : []),
     ...(order.discount ? [[`Mã ${order.voucherCode}`, `-${money(order.discount)}`] as [string, string]] : []), ['Tổng cộng', money(order.total), true],
   ];
   const facts = [`Giao đến: ${order.receiver}, ${order.phone}, ${order.address}`, `Thanh toán: ${PAYMENT_METHOD[order.paymentMethod]} (${PAYMENT_STATUS[order.paymentStatus].toLowerCase()})`,
-    ...(order.giftMessage ? [`Lời nhắn trên thiệp: ${order.giftMessage}`] : [])];
+    ...(order.preorderAt && order.status !== 'completed' ? [`Đơn đặt trước, sách phát hành ngày ${formatDate(order.preorderAt)}`] : []), ...(order.giftMessage ? [`Lời nhắn trên thiệp: ${order.giftMessage}`] : [])];
   const body = `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin:16px 0">
 ${items.map(i => `<tr><td style="${cell}">${escapeHtml(i.title)}<br><span style="color:#5a6e69">${i.quantity} x ${money(i.price)}</span></td><td align="right" style="${cell}">${money(i.price * i.quantity)}</td></tr>`).join('')}
 ${sums.map(s => row(...s)).join('')}</table>${facts.map(paragraph).join('')}`;
@@ -95,6 +103,8 @@ export type OrderNotice = 'placed' | 'paid' | 'late' | 'status';
 
 export async function sendOrderMail(db: DB, order: Order, notice: OrderNotice) {
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+  const [shipment] = await db.select().from(shipments).where(eq(shipments.orderId, order.id));
+  const tracking = order.status === 'shipping' && shipment ? ` ${shipment.carrierName} giao hàng, mã vận đơn ${shipment.trackingCode}.` : '';
   const prepaid = order.paymentMethod !== 'cod';
   const [subject, intro] = {
     placed: [`Đã nhận đơn hàng ${order.code}`, prepaid
@@ -104,7 +114,7 @@ export async function sendOrderMail(db: DB, order: Order, notice: OrderNotice) {
     late: [`Hoàn tiền đơn hàng ${order.code}`, `Chào ${order.receiver}, chúng tôi nhận được tiền khi đơn hàng đã hủy hoặc đã được thanh toán trước đó. Nhà sách sẽ hoàn lại khoản này cho bạn.`],
     status: [`Đơn hàng ${order.code}: ${ORDER_STATUS[order.status].toLowerCase()}`, order.status === 'cancelled'
       ? `Chào ${order.receiver}, đơn hàng của bạn đã được hủy.${order.paymentStatus === 'refund_needed' ? ' Nhà sách sẽ hoàn tiền cho bạn.' : ''}`
-      : `Chào ${order.receiver}, đơn hàng của bạn vừa chuyển sang trạng thái “${ORDER_STATUS[order.status].toLowerCase()}”.`],
+      : `Chào ${order.receiver}, đơn hàng của bạn vừa chuyển sang trạng thái “${ORDER_STATUS[order.status].toLowerCase()}”.${tracking}`],
   }[notice] as [string, string];
   return sendMail(db, orderMail(order, items, subject, intro));
 }

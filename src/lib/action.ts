@@ -17,8 +17,17 @@ export async function attempt(work: () => Promise<string | void>): Promise<Actio
       return { error: issue?.message ?? 'Dữ liệu không hợp lệ.', field: issue?.path[0]?.toString(), stamp: Date.now() };
     }
     console.error(error);
+    await report(error);
     return { error: 'Hệ thống gặp sự cố. Vui lòng thử lại sau ít phút.', stamp: Date.now() };
   }
+}
+
+async function report(error: unknown): Promise<void> {
+  const cause = error instanceof Error ? error : new Error(String(error));
+  try {
+    const [{ getDb }, { logError }] = await Promise.all([import('./db'), import('./services/insight')]);
+    await logError(await getDb(), 'server', { message: cause.message, stack: cause.stack, path: 'thao tác biểu mẫu' });
+  } catch { /* cơ sở dữ liệu đang hỏng thì chỉ còn nhật ký của máy chủ */ }
 }
 
 export const read = <T extends z.ZodType>(schema: T, form: FormData): z.infer<T> =>

@@ -1,10 +1,10 @@
-import { Star, Zap } from 'lucide-react';
+import { CalendarClock, Star, Zap } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import type { Flash } from '@/lib/pricing';
-import { unitPrice } from '@/lib/pricing';
+import { isPreorder, unitPrice } from '@/lib/pricing';
 import type { BookCardData } from '@/lib/queries';
-import { money, percentOff } from '@/lib/text';
+import { formatDate, money, percentOff } from '@/lib/text';
 import { Book3D } from './book-3d';
 import { AddButton, WishButton } from './book-bits';
 import { CoverLink } from './cover-link';
@@ -42,7 +42,7 @@ export function BookCard({ book, saved, index = 0 }: { book: BookCardData; saved
         <CoverLink bookId={book.id} href={`/sach/${book.slug}`} className="book shelf-item px-1" style={{ '--i': index % 5 } as CSSProperties} tabIndex={-1} aria-hidden>
           <Book3D image={book.image} className={`book-tilt ${book.stock ? '' : 'opacity-60'}`} />
         </CoverLink>
-        <SaleTag book={book} className="absolute top-3 left-1 z-10" />
+        {isPreorder(book.releaseAt) ? <span className="absolute top-3 left-1 z-10 inline-flex items-center gap-1 rounded-r-full bg-emerald py-1 pr-3 pl-2 text-sm font-bold text-star"><CalendarClock size={14} aria-hidden />{formatDate(new Date(book.releaseAt!))}</span> : <SaleTag book={book} className="absolute top-3 left-1 z-10" />}
         <WishButton id={book.id} saved={Boolean(saved)} title={book.title} />
         <div aria-hidden className="plank -mx-2 sm:-mx-3" />
       </div>
@@ -52,7 +52,7 @@ export function BookCard({ book, saved, index = 0 }: { book: BookCardData; saved
         <div className="mt-auto pt-2">
           {book.rating !== null && <p className="flex items-center gap-1 text-sm text-ink-soft"><Stars value={book.rating} size={14} />({book.reviewCount})</p>}
           <Price book={book} />
-          <AddButton id={book.id} stock={book.stock} title={book.title} className="mt-2 w-full" />
+          <AddButton id={book.id} stock={book.stock} title={book.title} className="mt-2 w-full" preorder={isPreorder(book.releaseAt)} />
         </div>
       </div>
     </li>

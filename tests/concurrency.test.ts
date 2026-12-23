@@ -5,10 +5,13 @@ import EmbeddedPostgres from 'embedded-postgres';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { connectPostgres } from '@/lib/db';
-import { books, flashItems, flashSales, orders, starEvents, vouchers } from '@/lib/db/schema';
+import { books, flashItems, flashSales, orders, starEvents, users, vouchers } from '@/lib/db/schema';
 import { seed } from '@/lib/db/seed';
 import { register } from '@/lib/services/accounts';
-import { cancelByCustomer, placeOrder } from '@/lib/services/orders';
+import { receiveTransfer } from '@/lib/services/bank';
+import { cancelByCustomer, changeStatus, placeOrder } from '@/lib/services/orders';
+import { decideReturn, finishReturn, receiveReturn, requestReturn } from '@/lib/services/returns';
+import { createReceipt } from '@/lib/services/stock';
 import { checkIn, redeem, starBalance } from '@/lib/services/stars';
 import { bookBySlug, orderInput } from './helpers';
 
@@ -71,4 +74,36 @@ it('10 người tranh 4 suất flash sale, một người bấm đổi quà nhi�
   expect(await starBalance(pg.db, user.id)).toBe(10);
   const days = await Promise.allSettled(Array.from({ length: 5 }, () => checkIn(pg.db, user.id)));
   expect(days.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+});
+
+it('tin báo tiền đến cùng lúc, nhập kho xen với bán hàng: không tính hai lần, không khóa chết', async () => {
+  const book = await bookBySlug(pg.db, 'cong-chua-nho');
+  const other = await bookBySlug(pg.db, 'chuyen-rung-xanh');
+  const order = await placeOrder(pg.db, await orderInput(pg.db, [{ id: book.id, quantity: 1 }], { email: 'ck@example.com', paymentMethod: 'bank' }));
+  const news = { providerId: 'sepay-1', bank: 'MB', amount: order.total, content: order.code, reference: '', paidAt: new Date() };
+  const replies = await Promise.all(Array.from({ length: 6 }, () => receiveTransfer(pg.db, news)));
+  expect(replies.map(r => r.outcome).sort()).toEqual(['paid', 'repeat', 'repeat', 'repeat', 'repeat', 'repeat']);
+
+  const [a, b] = [(await bookBySlug(pg.db, book.slug)).stock, (await bookBySlug(pg.db, other.slug)).stock];
+  const sales = await Promise.all(Array.from({ length: 6 }, (_, i) => orderInput(pg.db, [{ id: other.id, quantity: 1 }, { id: book.id, quantity: 1 }], { email: `x${i}@example.com` })));
+  const both = (first: number, second: number) => createReceipt(pg.db, { supplierId: null, note: '', userId: null, items: [{ bookId: first, quantity: 2, cost: 1000 }, { bookId: second, quantity: 2, cost: 1000 }] });
+  const done = await Promise.allSettled([...sales.map(s => placeOrder(pg.db, s)), both(book.id, other.id), both(other.id, book.id), both(book.id, other.id)]);
+  expect(done.filter(d => d.status === 'rejected')).toEqual([]);
+  expect((await bookBySlug(pg.db, book.slug)).stock).toBe(a);
+  expect((await bookBySlug(pg.db, other.slug)).stock).toBe(b);
+});
+
+it('bấm hoàn tiền nhiều lần chỉ hoàn một lần', async () => {
+  const book = await bookBySlug(pg.db, 'chuyen-rung-xanh');
+  const order = await placeOrder(pg.db, await orderInput(pg.db, [{ id: book.id, quantity: 1 }], { email: 'tra@example.com' }));
+  for (const s of ['confirmed', 'shipping', 'completed'] as const) await changeStatus(pg.db, order.id, s);
+  const ask = () => requestReturn(pg.db, order.id, { kind: 'refund', reason: 'doi-y', detail: 'Mua trùng cuốn đã có', refundTo: 'MB', items: [{ bookId: book.id, quantity: 1 }], pictures: [] });
+  const asked = await Promise.allSettled([ask(), ask(), ask()]);
+  const made = asked.flatMap(r => r.status === 'fulfilled' ? [r.value] : []);
+  expect(made).toHaveLength(1);
+  const [admin] = await pg.db.insert(users).values({ name: 'Quản trị', email: 'qt@example.com', passwordHash: '', role: 'admin' }).returning();
+  await decideReturn(pg.db, made[0]!.id, true, '');
+  await Promise.allSettled([1, 2, 3].map(() => receiveReturn(pg.db, made[0]!.id, true, admin!.id)));
+  await Promise.allSettled([1, 2, 3].map(() => finishReturn(pg.db, made[0]!.id, 10_000, admin!.id)));
+  expect((await pg.db.select().from(orders).where(eq(orders.id, order.id)))[0]!.refunded).toBe(10_000);
 });

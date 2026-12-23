@@ -102,6 +102,22 @@
   .underline-grow { background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px; transition: background-size 0.35s var(--ease-out-soft); }
   .underline-grow:hover, .underline-grow[aria-current] { background-size: 100% 2px; }
 
+  /* Sách đọc thử: mỗi tờ quay quanh gáy, hai mặt giấy quay lưng vào nhau */
+  .flip-book { --page-h: min(76dvh, calc((100vw - 2.5rem) * 1.42)); height: var(--page-h); aspect-ratio: 10 / 14; perspective: 2200px; }
+  .flip-book[data-wide='true'] { --page-h: min(76dvh, calc(43vw * 1.4)); aspect-ratio: 20 / 14; translate: var(--shift) 0; transition: translate 0.8s cubic-bezier(0.5, 0.05, 0.2, 1); }
+  .flip-leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.5, 0.05, 0.2, 1), z-index 0s 0.4s, visibility 0s 0.8s; }
+  .flip-book[data-wide='true'] .flip-leaf { left: 50%; }
+  .flip-leaf[data-turned='true'] { transform: rotateY(-180deg); }
+  .flip-face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; border-radius: 2px 8px 8px 2px; background: linear-gradient(90deg, rgb(80 60 20 / 0.22), transparent 9%), #fffdf4; color: #2b2718; box-shadow: 0 18px 50px -14px rgb(0 0 0 / 0.65); }
+  .flip-face[data-cover='true'] { background: #0b2e2a; }
+  .flip-back { transform: rotateY(180deg); border-radius: 8px 2px 2px 8px; background: linear-gradient(270deg, rgb(80 60 20 / 0.22), transparent 9%), #fffdf4; }
+
+  /* Hộp combo: sách nhô lên khỏi hộp khi rê chuột */
+  .box-set { position: relative; aspect-ratio: 5 / 4; perspective: 900px; }
+  .box-book { position: absolute; bottom: 14%; aspect-ratio: 2 / 3; object-fit: cover; transition: transform 0.55s var(--ease-out-soft); transition-delay: calc(var(--i) * 45ms); }
+  @media (hover: hover) { .group:hover .box-book, .group:focus-within .box-book { transform: translateY(-17%) rotate(calc((var(--i) - var(--mid)) * 2.4deg)); } }
+  .box-case { position: absolute; inset: auto 0 0; height: 42%; border-radius: 6px 6px 14px 14px; box-shadow: 0 22px 34px -18px rgb(6 43 39 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+
   .skeleton { @apply rounded-xl; background: linear-gradient(100deg, var(--mist) 40%, var(--line) 50%, var(--mist) 60%) 0 0 / 220% 100%; animation: luot 1.3s linear infinite; }
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
@@ -131,6 +147,12 @@
 @keyframes lat-so { from { transform: rotateX(90deg); opacity: 0; } }
 @keyframes chay-ngang { to { transform: translateX(-50%); } }
 @keyframes vao-ke { from { opacity: 0; transform: translateY(-26px) rotate(-3deg); } }
+@keyframes duong-chay { to { background-position: -56px 0; } }
+@keyframes xoc-nhe { 50% { transform: translateY(-2px); } }
+@keyframes banh-xe { to { transform: rotate(360deg); } }
+@keyframes sao-nghi { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg) translateY(-2px); } }
+@keyframes chop-mat { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes den-nhay { 50% { opacity: 0.35; } }
 @keyframes lap-lanh { 50% { opacity: 0.25; transform: scale(0.7); } }
 
 .animate-hien-len { animation: hien-len 0.55s var(--ease-out-soft) both; }
@@ -139,6 +161,12 @@
 .animate-nay { animation: nay 0.5s var(--ease-out-soft); }
 .animate-lat-so { animation: lat-so 0.35s var(--ease-out-soft); }
 .animate-chay-ngang { animation: chay-ngang 40s linear infinite; }
+.animate-duong-chay { animation: duong-chay 0.5s linear infinite; }
+.animate-xoc-nhe { animation: xoc-nhe 0.28s ease-in-out infinite; }
+.animate-banh-xe { animation: banh-xe 0.5s linear infinite; }
+.animate-sao-nghi { animation: sao-nghi 0.9s ease-in-out infinite; }
+.animate-chop-mat { animation: chop-mat 4.5s linear infinite; }
+.animate-den-nhay { animation: den-nhay 2.75s ease-in-out infinite; }
 .animate-lap-lanh { animation: lap-lanh 2.6s ease-in-out infinite; }
 
 /* Sách lần lượt đặt lên kệ khi kệ cuộn vào màn hình. Trình duyệt chưa hỗ trợ thì sách đứng sẵn. */
@@ -172,4 +200,8 @@
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; color: #000; }
+  /* Khi in phiếu đóng gói thì chỉ còn tờ phiếu */
+  body:has(.phieu-in) aside { display: none; }
+  body:has(.phieu-in) main { background: #fff; padding: 0; }
+  .phieu-in { box-shadow: none; max-width: none; }
 }

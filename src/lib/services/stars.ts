@@ -13,7 +13,7 @@ export async function starBalance(tx: Tx, userId: number): Promise<number> {
 
 /** Tiền sách đã nhận trong 12 tháng, dùng để xét hạng */
 export async function yearlySpend(tx: Tx, userId: number): Promise<number> {
-  const [row] = await tx.select({ total: sql<number>`coalesce(sum(${orders.subtotal} - ${orders.discount}), 0)`.mapWith(Number) }).from(orders)
+  const [row] = await tx.select({ total: sql<number>`coalesce(sum(${orders.subtotal} - ${orders.bundleDiscount} - ${orders.discount} - ${orders.refunded}), 0)`.mapWith(Number) }).from(orders)
     .where(and(eq(orders.userId, userId), eq(orders.status, 'completed'), gte(orders.createdAt, new Date(Date.now() - 365 * 86400_000))));
   return Math.max(0, row?.total ?? 0);
 }
@@ -22,7 +22,7 @@ export async function yearlySpend(tx: Tx, userId: number): Promise<number> {
 export async function awardOrder(tx: Tx, order: Order): Promise<number> {
   if (!order.userId) return 0;
   // Đơn này đã ở trạng thái “Đã giao”, nên trừ ra để xét hạng trước khi mua
-  const paid = Math.max(0, order.subtotal - order.discount);
+  const paid = Math.max(0, order.subtotal - order.bundleDiscount - order.discount);
   const tier = tierOf(Math.max(0, await yearlySpend(tx, order.userId) - paid));
   const amount = Math.floor(paid / 1000 * tier.rate);
   if (amount < 1) return 0;

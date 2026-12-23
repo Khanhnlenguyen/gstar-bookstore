@@ -2,10 +2,11 @@ import { and, asc, count, desc, eq, gt, gte, inArray, isNull, like, lt, lte, ne,
 import { cache } from 'react';
 import { getDb } from './db';
 import {
-  books, categories, collectionBooks, collections, flashItems, flashSales, notifications, orderItems, orders, posts, reviews, reviewVotes, users, vouchers, wishlists,
+  bookViews, books, bundleBooks, bundles, categories, collectionBooks, collections, flashItems, flashSales, notifications, orderItems, orders, posts, previews, questions, reviews, reviewVotes, users, vouchers, wishlists,
 } from './db/schema';
 import type { Flash } from './pricing';
 import { fold, slugify } from './text';
+import { bundleHits } from './pricing';
 
 const rating = sql<number | null>`(select round(avg(r.rating), 1)::float from reviews r where r.book_id = "books"."id" and not r.hidden)`;
 const reviewCount = sql<number>`(select count(*)::int from reviews r where r.book_id = "books"."id" and not r.hidden)`;
@@ -19,11 +20,12 @@ const discount = sql`(1 - ${priceNow}::float / greatest(${books.oldPrice}, 1))`;
 
 const card = {
   id: books.id, slug: books.slug, title: books.title, author: books.author, image: books.image, price: books.price, oldPrice: books.oldPrice,
-  stock: books.stock, sold: books.sold, categoryId: books.categoryId, pages: books.pages, rating, reviewCount, flash,
+  stock: books.stock, sold: books.sold, categoryId: books.categoryId, pages: books.pages, releaseAt: books.releaseAt, rating, reviewCount, flash,
+  hasPreview: sql<boolean>`exists (select 1 from previews p where p.book_id = "books"."id")`,
 };
 export type BookCardData = {
   id: number; slug: string; title: string; author: string; image: string; price: number; oldPrice: number;
-  stock: number; sold: number; categoryId: number; pages: number; rating: number | null; reviewCount: number; flash: Flash | null;
+  stock: number; sold: number; categoryId: number; pages: number; rating: number | null; reviewCount: number; flash: Flash | null; releaseAt: Date | null; hasPreview: boolean;
 };
 
 export const getCategories = cache(async () => {
@@ -118,6 +120,7 @@ export async function bookReviews(bookId: number, viewer?: number) {
     id: reviews.id, rating: reviews.rating, content: reviews.content, createdAt: reviews.createdAt, name: users.name, mine: sql<boolean>`${reviews.userId} = ${viewer ?? 0}`,
     votes: sql<number>`(select count(*)::int from review_votes v where v.review_id = "reviews"."id")`,
     voted: sql<boolean>`exists (select 1 from review_votes v where v.review_id = "reviews"."id" and v.user_id = ${viewer ?? 0})`,
+    images: sql<string[]>`coalesce((select json_agg(i.image order by i.position) from review_images i where i.review_id = "reviews"."id"), '[]'::json)`,
   }).from(reviews).innerJoin(users, eq(users.id, reviews.userId)).where(and(eq(reviews.bookId, bookId), eq(reviews.hidden, false)))
     .orderBy(desc(sql`(select count(*) from review_votes v where v.review_id = "reviews"."id")`), desc(reviews.createdAt)).limit(50);
 }
@@ -244,4 +247,70 @@ export async function findForMe({ category, length, budget }: FinderAnswers): Pr
 export async function featuredCovers(limit: number) {
   const rows = await (await getDb()).select({ image: books.image }).from(books).where(eq(books.active, true)).orderBy(desc(books.sold), asc(books.id)).limit(limit);
   return rows.map(r => r.image);
+}
+
+export const previewOf = cache(async (bookId: number) => (await getDb()).select().from(previews).where(eq(previews.bookId, bookId)).orderBy(asc(previews.position)).limit(40));
+
+export async function bookQuestions(bookId: number) {
+  const db = await getDb();
+  return db.select({ id: questions.id, content: questions.content, answer: questions.answer, answeredBy: questions.answeredBy, createdAt: questions.createdAt, answeredAt: questions.answeredAt, name: users.name })
+    .from(questions).innerJoin(users, eq(users.id, questions.userId)).where(and(eq(questions.bookId, bookId), eq(questions.hidden, false))).orderBy(sql`${questions.answer} is null`, desc(questions.id)).limit(40);
+}
+
+export type BundleView = { id: number; slug: string; name: string; description: string; percent: number; books: BookCardData[]; full: number; price: number; saving: number; ready: boolean };
+/** Combo đang bán, kèm giá trọn bộ tính bằng đúng hàm mà giỏ hàng dùng */
+export const getBundles = cache(async (): Promise<BundleView[]> => {
+  const db = await getDb();
+  const [rows, links] = await Promise.all([
+    db.select().from(bundles).where(eq(bundles.active, true)).orderBy(asc(bundles.position), asc(bundles.id)),
+    db.select().from(bundleBooks).orderBy(asc(bundleBooks.position)),
+  ]);
+  const list = await booksByIds([...new Set(links.map(l => l.bookId))]);
+  return rows.flatMap(({ id, slug, name, description, percent }) => {
+    const wanted = links.filter(l => l.bundleId === id).map(l => l.bookId);
+    const members = wanted.flatMap(b => list.find(x => x.id === b) ?? []);
+    if (members.length < 2 || members.length !== wanted.length) return [];
+    const lines = members.map(b => ({ id: b.id, quantity: 1, price: b.flash ? Math.min(b.flash.price, b.price) : b.price, flash: Boolean(b.flash) }));
+    const full = lines.reduce((s, l) => s + l.price, 0);
+    // Có cuốn đang flash sale thì bộ tạm không giảm thêm, giá hiện ra phải đúng như vậy
+    const saving = bundleHits(lines, [{ id, slug, name, percent, bookIds: wanted }])[0]?.amount ?? 0;
+    return [{ id, slug, name, description, percent, books: members, full, price: full - saving, saving, ready: members.every(b => b.stock > 0) }];
+  });
+});
+
+/** Sách sắp phát hành, gần nhất trước */
+export async function upcomingBooks(limit = 6): Promise<BookCardData[]> {
+  const db = await getDb();
+  return db.select(card).from(books).where(and(eq(books.active, true), gt(books.releaseAt, new Date()))).orderBy(asc(books.releaseAt)).limit(limit);
+}
+
+/**
+ * Gợi ý riêng: chấm điểm từng thể loại, tác giả theo sách đã mua, yêu thích, đã xem,
+ * rồi chọn sách chưa mua có điểm cao nhất. Khách chưa đăng nhập thì dùng danh sách vừa xem trên máy họ.
+ */
+export async function forYou(who: { userId?: number; seen?: number[] }, limit = 5): Promise<{ books: BookCardData[]; because: string | null }> {
+  const db = await getDb();
+  const [bought, wished, viewed] = who.userId ? await Promise.all([
+    db.select({ id: orderItems.bookId }).from(orderItems).innerJoin(orders, eq(orders.id, orderItems.orderId)).where(and(eq(orders.userId, who.userId), ne(orders.status, 'cancelled'))),
+    db.select({ id: wishlists.bookId }).from(wishlists).where(eq(wishlists.userId, who.userId)),
+    db.select({ id: bookViews.bookId }).from(bookViews).where(eq(bookViews.userId, who.userId)).orderBy(desc(bookViews.lastAt)).limit(20),
+  ]) : [[], [], (who.seen ?? []).slice(0, 20).map(id => ({ id }))];
+  const weight = new Map<number, number>();
+  for (const [rows, points] of [[bought, 5], [wished, 4], [viewed, 1.5]] as const) for (const { id } of rows) weight.set(id, (weight.get(id) ?? 0) + points);
+  if (!weight.size) return { books: [], because: null };
+  const known = await booksByIds([...weight.keys()]);
+  const taste = new Map<string, number>();
+  for (const b of known) {
+    const points = weight.get(b.id)!;
+    taste.set(`c${b.categoryId}`, (taste.get(`c${b.categoryId}`) ?? 0) + points);
+    for (const a of authorsOf(b.author)) taste.set(`a${a.slug}`, (taste.get(`a${a.slug}`) ?? 0) + points * 2);
+  }
+  const owned = new Set(bought.map(b => b.id));
+  const latest = new Set(viewed.slice(0, 3).map(v => v.id));
+  const pool: BookCardData[] = await db.select(card).from(books).where(and(eq(books.active, true), gt(books.stock, 0)));
+  const ranked = pool.filter(b => !owned.has(b.id) && !latest.has(b.id)).map(book => ({
+    book, score: (taste.get(`c${book.categoryId}`) ?? 0) + authorsOf(book.author).reduce((s, a) => s + (taste.get(`a${a.slug}`) ?? 0), 0) + (book.rating ?? 3) * .4 + Math.min(book.sold, 40) * .03 + (book.flash ? .5 : 0),
+  })).sort((a, b) => b.score - a.score || a.book.id - b.book.id).slice(0, limit).map(r => r.book);
+  const top = known.sort((a, b) => weight.get(b.id)! - weight.get(a.id)!)[0];
+  return { books: ranked, because: top?.title ?? null };
 }

@@ -4,13 +4,13 @@ import { deletePostAction } from '@/actions/admin';
 import { ActionForm, SubmitButton } from '@/components/form';
 import { Empty } from '@/components/ui';
 import { listPosts } from '@/lib/admin-queries';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { formatDate } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Bài viết' };
 
 export default async function AdminPosts({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireAdmin();
+  await requireStaff('noi-dung');
   const [list, query] = await Promise.all([listPosts(), searchParams]);
   return (
     <>

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { deleteCategoryAction, saveCategoryAction } from '@/actions/admin';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { getCategories } from '@/lib/queries';
 
 export const metadata: Metadata = { title: 'Thể loại' };
 
 export default async function AdminCategories() {
-  await requireAdmin();
+  await requireStaff('kho');
   const categories = await getCategories();
   return (
     <>

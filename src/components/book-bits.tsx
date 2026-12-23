@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { CalendarClock, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toggleWishAction } from '@/actions/shop';
@@ -14,11 +14,11 @@ export function addAndTell(id: number, quantity: number, stock: number, from?: E
   toast(limited ? `Bạn chỉ có thể mua tối đa ${final} cuốn này.` : 'Đã thêm vào giỏ hàng.', limited ? 'error' : 'ok', { href: '/gio-hang', label: 'Xem giỏ hàng' });
 }
 
-export function AddButton({ id, stock, title, className = '' }: { id: number; stock: number; title: string; className?: string }) {
+export function AddButton({ id, stock, title, className = '', preorder }: { id: number; stock: number; title: string; className?: string; preorder?: boolean }) {
   if (!stock) return <span className={`btn btn-small bg-mist text-ink-soft ${className}`}>Hết hàng</span>;
   return (
-    <button type="button" className={`btn btn-small btn-line hover:border-ruby hover:bg-ruby hover:text-white ${className}`} aria-label={`Thêm “${title}” vào giỏ hàng`} onClick={e => addAndTell(id, 1, stock, e.currentTarget)}>
-      <ShoppingBag size={16} aria-hidden />Thêm vào giỏ
+    <button type="button" className={`btn btn-small btn-line hover:border-ruby hover:bg-ruby hover:text-white ${className}`} aria-label={preorder ? `Đặt trước “${title}”` : `Thêm “${title}” vào giỏ hàng`} onClick={e => addAndTell(id, 1, stock, e.currentTarget)}>
+      {preorder ? <CalendarClock size={16} aria-hidden /> : <ShoppingBag size={16} aria-hidden />}{preorder ? 'Đặt trước' : 'Thêm vào giỏ'}
     </button>
   );
 }
@@ -33,14 +33,14 @@ export function Quantity({ value, max, onChange, label }: { value: number; max: 
   );
 }
 
-export function BuyBox({ id, stock }: { id: number; stock: number }) {
+export function BuyBox({ id, stock, preorder }: { id: number; stock: number; preorder?: boolean }) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Quantity value={quantity} max={Math.min(stock, MAX_PER_BOOK)} onChange={setQuantity} label="Số lượng mua" />
       <button type="button" className="btn btn-line" onClick={e => addAndTell(id, quantity, stock, e.currentTarget)}><ShoppingBag size={18} aria-hidden />Thêm vào giỏ</button>
-      <button type="button" className="btn btn-primary" onClick={() => { cart.add(id, quantity, stock); router.push('/gio-hang'); }}>Mua ngay</button>
+      <button type="button" className="btn btn-primary" onClick={() => { cart.add(id, quantity, stock); router.push('/gio-hang'); }}>{preorder ? 'Đặt trước ngay' : 'Mua ngay'}</button>
     </div>
   );
 }

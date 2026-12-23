@@ -5,21 +5,26 @@ import { Tabs } from '@/components/book-tabs';
 import { Countdown } from '@/components/countdown';
 import { HeroShelf } from '@/components/hero-shelf';
 import { CategoryTile, CollectionCard, FlashCard, FlashTitle, PostCard } from '@/components/home-bits';
+import { BundleCard } from '@/components/bundle-bits';
+import { ForYou } from '@/components/for-you';
 import { RecentBooks } from '@/components/recent';
+import { SeasonFall } from '@/components/season';
 import { VoucherTicket } from '@/components/voucher-ticket';
 import { getUser } from '@/lib/auth';
 import { unitPrice } from '@/lib/pricing';
-import { activeVouchers, booksByIds, currentFlashSale, findBooks, getCategories, getCollections, getPosts, wishlistIds } from '@/lib/queries';
+import { activeVouchers, booksByIds, currentFlashSale, findBooks, getBundles, getCategories, getCollections, getPosts, upcomingBooks, wishlistIds } from '@/lib/queries';
+import { seasonNow } from '@/lib/season';
 import { getSettings } from '@/lib/settings';
 import { money } from '@/lib/text';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [sale, best, fresh, categories, vouchers, user, flash, collections, posts, settings] = await Promise.all([
+  const [sale, best, fresh, categories, vouchers, user, flash, collections, posts, settings, bundles, upcoming] = await Promise.all([
     findBooks({ sort: 'giam-gia', inStock: true, perPage: 14 }), findBooks({ sort: 'ban-chay', inStock: true, perPage: 10 }), findBooks({ sort: 'moi', inStock: true, perPage: 10 }),
-    getCategories(), activeVouchers(), getUser(), currentFlashSale(), getCollections(), getPosts(3), getSettings(),
+    getCategories(), activeVouchers(), getUser(), currentFlashSale(), getCollections(), getPosts(3), getSettings(), getBundles(), upcomingBooks(5),
   ]);
+  const season = seasonNow(settings.season);
   const shown = categories.filter(c => c.total > 0).slice(0, 4);
   const [saved, groups, postBooks] = await Promise.all([
     user ? wishlistIds(user.id) : [] as number[], Promise.all(shown.map(async c => ({ ...c, covers: (await findBooks({ category: c.slug, sort: 'ban-chay', perPage: 3 })).items.map(b => b.image) }))),
@@ -37,6 +42,8 @@ export default async function HomePage() {
 
   return (
     <>
+      <div className="relative">
+      {season && <SeasonFall season={season} />}
       <HeroShelf books={mixed}>
         <h1 className="text-[2.9rem] leading-[1.04] sm:text-6xl xl:text-[4.6rem]">Tối nay bạn đọc gì?</h1>
         <p className="mx-auto mt-5 hidden max-w-md sm:block text-lg text-white/85 lg:mx-0">Kệ sách đang có {total} cuốn văn học và manga. Chọn một cuốn, bật đèn lên và bắt đầu trang đầu tiên.</p>
@@ -45,6 +52,7 @@ export default async function HomePage() {
           <Link href="/tim-sach-hop-ban" className="btn btn-ghost min-h-12 px-7"><Sparkles size={18} aria-hidden />Gợi ý cho tôi</Link>
         </div>
       </HeroShelf>
+      </div>
 
       <ul className="border-b border-line bg-card"><li className="wrap grid grid-cols-2 lg:grid-cols-4">{perks.map(([Icon, text, href]) => <Link key={text} href={href} className="group flex items-center gap-3 py-4 text-sm font-medium sm:justify-center sm:py-5 sm:text-[0.95rem]"><Icon aria-hidden className="shrink-0 text-emerald transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110 dark:text-star" />{text}</Link>)}</li></ul>
 
@@ -74,6 +82,22 @@ export default async function HomePage() {
         ]} />
         <p className="mt-10 text-center"><Link href="/sach" className="btn btn-line">Xem tất cả {total} cuốn</Link></p>
       </section>
+
+      {upcoming.length > 0 && (
+        <section className="wrap mt-24">
+          <h2 className="text-3xl sm:text-4xl">Sắp phát hành</h2><p className="mt-2 mb-8 text-ink-soft">Đặt trước để nhận sách ngay ngày đầu tiên.</p>
+          <BookGrid books={upcoming} saved={saved} />
+        </section>
+      )}
+
+      <ForYou saved={saved} />
+
+      {bundles.length > 0 && (
+        <section className="wrap mt-24">
+          <Head title="Combo trọn bộ" href="/combo" note="Mua đủ bộ, giỏ hàng tự giảm giá." />
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{bundles.slice(0, 3).map(b => <BundleCard key={b.id} bundle={b} />)}</ul>
+        </section>
+      )}
 
       {collections.length > 0 && (
         <section className="wrap mt-24">

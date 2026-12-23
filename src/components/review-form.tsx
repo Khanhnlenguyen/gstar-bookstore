@@ -3,12 +3,14 @@
 import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { reviewAction } from '@/actions/shop';
+import { starBurst } from '@/lib/effects';
 import { ActionForm, SubmitButton, TextField } from './form';
+import { PhotoField } from './photo-field';
 
 export function ReviewForm({ bookId }: { bookId: number }) {
   const [rating, setRating] = useState(0);
   return (
-    <ActionForm action={reviewAction} className="panel h-fit">
+    <ActionForm action={reviewAction} className="panel h-fit" resetOnSuccess onSuccess={() => { setRating(0); starBurst(); }}>
       <h3 className="text-xl">Viết đánh giá</h3>
       <input type="hidden" name="bookId" value={bookId} />
       <fieldset className="my-4">
@@ -21,6 +23,7 @@ export function ReviewForm({ bookId }: { bookId: number }) {
         ))}</div>
       </fieldset>
       <TextField name="content" label="Nhận xét" maxLength={2000} placeholder="Điều bạn thích hoặc chưa thích ở cuốn sách" />
+      <div className="mt-4"><PhotoField name="pictures" label="Ảnh chụp sách (không bắt buộc)" /></div>
       <SubmitButton className="btn-primary mt-4">Gửi đánh giá</SubmitButton>
     </ActionForm>
   );

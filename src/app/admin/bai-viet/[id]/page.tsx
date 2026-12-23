@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostForm } from '@/components/admin-forms';
 import { bookOptions } from '@/lib/admin-queries';
-import { requireAdmin } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { posts } from '@/lib/db/schema';
 
 export const metadata: Metadata = { title: 'Soạn bài viết' };
 
 export default async function EditPost({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireStaff('noi-dung');
   const { id } = await params;
   const number = Number.parseInt(id);
   if (id !== 'moi' && !(number > 0 && number < 2 ** 31)) notFound();

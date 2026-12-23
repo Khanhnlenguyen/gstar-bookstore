@@ -1,9 +1,9 @@
 'use client';
 
-import { BellRing, Check, Plus, Share2, ShoppingBag, ThumbsUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BellRing, Check, Plus, Share2, ShoppingBag, ThumbsUp, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Fragment, useState, useTransition } from 'react';
+import { Fragment, useRef, useState, useTransition } from 'react';
 import { stockAlertAction, voteAction } from '@/actions/shop';
 import { cart } from '@/lib/cart-store';
 import { flyToCart } from '@/lib/effects';
@@ -103,10 +103,30 @@ export function ReviewList({ reviews }: { reviews: BookReview[] }) {
             <p className="flex flex-wrap items-center gap-x-3"><b>{r.name}</b><Stars value={r.rating} /><span className="text-sm text-ink-soft">{formatDate(r.createdAt)}</span></p>
             <p className="mt-1 inline-flex items-center gap-1 text-sm text-leaf"><Check size={15} aria-hidden />Đã mua tại G-STAR</p>
             <p className="mt-2 leading-relaxed break-words whitespace-pre-line">{r.content}</p>
+            {r.images.length > 0 && <Photos images={r.images} name={r.name} />}
             <VoteButton review={r} />
           </div>
         </li>
       ))}</ul>
+    </>
+  );
+}
+
+/** Ảnh trong đánh giá, bấm để xem lớn */
+function Photos({ images, name }: { images: string[]; name: string }) {
+  const [at, setAt] = useState(0);
+  const box = useRef<HTMLDialogElement>(null);
+  const step = (n: number) => setAt(i => (i + n + images.length) % images.length);
+  return (
+    <>
+      <ul className="mt-3 flex flex-wrap gap-2.5">{images.map((src, i) => <li key={src}><button type="button" onClick={() => { setAt(i); box.current?.showModal(); }} aria-label={`Xem ảnh ${i + 1} của ${name}`} className="block overflow-hidden rounded-xl"><img src={src} alt="" loading="lazy" className="size-24 object-cover transition-transform duration-500 hover:scale-110" /></button></li>)}</ul>
+      <dialog ref={box} aria-label={`Ảnh của ${name}`} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onKeyDown={e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }}
+        className="m-auto max-h-none max-w-none bg-transparent backdrop:bg-night/90 open:animate-mo-dan">
+        <div className="relative"><img key={at} src={images[at]} alt={`Ảnh ${at + 1} trên ${images.length} của ${name}`} className="animate-hien-len max-h-[86dvh] max-w-[92vw] rounded-2xl" />
+          <button type="button" onClick={() => box.current?.close()} aria-label="Đóng ảnh" className="btn-icon absolute top-3 right-3 bg-night/80 text-white hover:bg-ruby"><X /></button>
+          {images.length > 1 && <><button type="button" onClick={() => step(-1)} aria-label="Ảnh trước" className="btn-icon absolute top-1/2 left-3 -translate-y-1/2 bg-night/80 text-white hover:bg-emerald"><ArrowLeft /></button><button type="button" onClick={() => step(1)} aria-label="Ảnh sau" className="btn-icon absolute top-1/2 right-3 -translate-y-1/2 bg-night/80 text-white hover:bg-emerald"><ArrowRight /></button></>}
+        </div>
+      </dialog>
     </>
   );
 }
