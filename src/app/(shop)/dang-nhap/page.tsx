@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { loginAction } from '@/actions/auth';
 import { ActionForm, Field, SubmitButton } from '@/components/form';
-import { PageTitle } from '@/components/ui';
+import { AuthFrame } from '@/components/auth-frame';
 import { getUser } from '@/lib/auth';
 import { safePath } from '@/lib/text';
 
@@ -14,9 +14,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safePath(query.tiep, '');
   if (await getUser()) redirect(next || '/tai-khoan');
   return (
-    <div className="wrap max-w-md pt-10">
-      <PageTitle>Đăng nhập</PageTitle>
-      {query['da-doi'] && <p role="status" className="mb-5 bg-leaf-soft px-4 py-3 text-leaf">Đã đổi mật khẩu. Bạn hãy đăng nhập bằng mật khẩu mới.</p>}
+    <AuthFrame title="Đăng nhập">
+      {query['da-doi'] && <p role="status" className="mb-5 rounded-xl bg-leaf-soft px-4 py-3 text-leaf">Đã đổi mật khẩu. Bạn hãy đăng nhập bằng mật khẩu mới.</p>}
       <ActionForm action={loginAction} className="space-y-4">
         <input type="hidden" name="next" value={next} />
         <Field name="email" label="Email" type="email" autoComplete="email" />
@@ -24,6 +23,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <SubmitButton className="btn-primary w-full">Đăng nhập</SubmitButton>
       </ActionForm>
       <p className="mt-6 flex flex-wrap justify-between gap-2"><Link href="/quen-mat-khau" className="link">Quên mật khẩu?</Link><Link href={`/dang-ky${next ? `?tiep=${encodeURIComponent(next)}` : ''}`} className="link">Tạo tài khoản mới</Link></p>
-    </div>
+    </AuthFrame>
   );
 }

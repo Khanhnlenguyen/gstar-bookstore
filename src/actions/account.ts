@@ -1,15 +1,16 @@
 'use server';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { attempt, fields, read, type ActionState } from '@/lib/action';
 import { requireUser, signIn } from '@/lib/auth';
 import { getDb } from '@/lib/db';
-import { addresses, users } from '@/lib/db/schema';
+import { addresses, notifications, users } from '@/lib/db/schema';
 import { UserError } from '@/lib/errors';
 import { PROVINCES } from '@/lib/provinces';
 import { changePassword } from '@/lib/services/accounts';
+import { checkIn, redeem } from '@/lib/services/stars';
 
 export async function profileAction(_: ActionState, form: FormData): Promise<ActionState> {
   return attempt(async () => {
@@ -64,5 +65,31 @@ export async function deleteAddressAction(_: ActionState, form: FormData): Promi
     }
     revalidatePath('/tai-khoan/dia-chi');
     return 'Đã xóa địa chỉ.';
+  });
+}
+
+export async function checkInAction(): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/sao-thuong');
+    const stars = await checkIn(await getDb(), user.id);
+    revalidatePath('/tai-khoan', 'layout');
+    return `Đã điểm danh. Bạn nhận được ${stars} sao.`;
+  });
+}
+
+export async function redeemAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/sao-thuong');
+    const code = await redeem(await getDb(), user.id, String(form.get('reward') ?? ''));
+    revalidatePath('/tai-khoan', 'layout');
+    return `Đổi quà thành công. Mã của bạn là ${code}.`;
+  });
+}
+
+export async function readAllAction(): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/thong-bao');
+    await (await getDb()).update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.userId, user.id), isNull(notifications.readAt)));
+    revalidatePath('/', 'layout');
   });
 }

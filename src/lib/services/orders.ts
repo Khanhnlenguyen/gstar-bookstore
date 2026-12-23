@@ -1,11 +1,14 @@
-import { and, asc, eq, inArray, lt, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { newOrderCode, newToken } from '../crypto';
 import type { DB, Tx } from '../db';
-import { books, orderEvents, orderItems, orders, vouchers, type Book, type Order } from '../db/schema';
+import { books, cartItems, flashItems, flashSales, orderEvents, orderItems, orders, vouchers, type Book, type Order } from '../db/schema';
 import { UserError } from '../errors';
 import { NEXT_STATUS, ORDER_STATUS, type OrderStatus, type PaymentMethod } from '../order-status';
+import { flashApplies, unitPrice, type Flash } from '../pricing';
 import { readSettings } from '../settings';
 import { fold, money } from '../text';
+import { notifyOrder } from './notifications';
+import { awardOrder } from './stars';
 
 export const MAX_QUANTITY = 20;
 const ONLINE_MINUTES = 30;
@@ -15,8 +18,9 @@ const GRACE_MINUTES = 5;
 
 export type CartItem = { id: number; quantity: number };
 export type Quote = {
-  lines: { book: Book; quantity: number }[];
-  subtotal: number; shipping: number; discount: number; total: number; voucher: string | null;
+  /** price là đơn giá đã tính flash sale */
+  lines: { book: Book; quantity: number; price: number; flash: Flash | null }[];
+  subtotal: number; shipping: number; gift: number; discount: number; total: number; voucher: string | null;
 };
 
 export function parseCart(value: unknown): CartItem[] {
@@ -33,6 +37,20 @@ export function parseCart(value: unknown): CartItem[] {
   });
 }
 
+/** Suất flash sale đang chạy của các sách. Một sách nằm trong hai đợt thì lấy giá thấp hơn. */
+export async function runningFlash(tx: Tx, bookIds: number[], lock = false, now = new Date()): Promise<Map<number, Flash>> {
+  if (!bookIds.length) return new Map();
+  const query = tx.select({ item: flashItems, endsAt: flashSales.endsAt }).from(flashItems).innerJoin(flashSales, eq(flashSales.id, flashItems.saleId))
+    .where(and(inArray(flashItems.bookId, bookIds), eq(flashSales.active, true), lte(flashSales.startsAt, now), gt(flashSales.endsAt, now), lt(flashItems.sold, flashItems.quota)))
+    .orderBy(asc(flashItems.id));
+  const result = new Map<number, Flash>();
+  for (const { item, endsAt } of lock ? await query.for('update', { of: flashItems }) : await query) {
+    const old = result.get(item.bookId);
+    if (!old || item.price < old.price) result.set(item.bookId, { itemId: item.id, price: item.price, left: item.quota - item.sold, quota: item.quota, sold: item.sold, endsAt: endsAt.toISOString() });
+  }
+  return result;
+}
+
 async function voucherDiscount(
   tx: Tx, code: string, lines: Quote['lines'], subtotal: number, shipping: number,
   customer: { userId?: number | null; email?: string }, lock: boolean,
@@ -40,7 +58,7 @@ async function voucherDiscount(
   const fail = (message: string): never => { throw new UserError(message, 'voucher'); };
   const query = tx.select().from(vouchers).where(eq(vouchers.code, code));
   const [voucher] = lock ? await query.for('update') : await query;
-  if (!voucher || !voucher.active) return fail('Mã giảm giá không tồn tại.');
+  if (!voucher || !voucher.active || (voucher.userId && voucher.userId !== customer.userId)) return fail('Mã giảm giá không tồn tại.');
   if (voucher.endsAt && voucher.endsAt < new Date()) return fail('Mã giảm giá đã hết hạn.');
   if (voucher.used >= voucher.quota) return fail('Mã giảm giá đã hết lượt sử dụng.');
 
@@ -55,7 +73,7 @@ async function voucherDiscount(
   }
 
   const base = voucher.categoryId === null ? subtotal
-    : lines.filter(l => l.book.categoryId === voucher.categoryId).reduce((sum, l) => sum + l.book.price * l.quantity, 0);
+    : lines.filter(l => l.book.categoryId === voucher.categoryId).reduce((sum, l) => sum + l.price * l.quantity, 0);
   if (base < voucher.minOrder) {
     return fail(`Mã này cần ${voucher.categoryId === null ? 'đơn hàng' : 'tiền sách đúng thể loại'} từ ${money(voucher.minOrder)}. Bạn đang có ${money(base)}.`);
   }
@@ -67,31 +85,34 @@ async function voucherDiscount(
 
 /** Tính tiền hoàn toàn ở máy chủ. Trình duyệt chỉ gửi mã sách và số lượng. */
 export async function quoteCart(
-  tx: Tx, items: CartItem[], voucherCode: string | null, customer: { userId?: number | null; email?: string } = {}, lock = false,
+  tx: Tx, items: CartItem[], voucherCode: string | null, customer: { userId?: number | null; email?: string; giftWrap?: boolean } = {}, lock = false,
 ): Promise<Quote> {
   const query = tx.select().from(books)
     .where(and(inArray(books.id, items.map(i => i.id)), eq(books.active, true))).orderBy(asc(books.id));
   const found = new Map((lock ? await query.for('update') : await query).map(b => [b.id, b]));
+  const flash = await runningFlash(tx, [...found.keys()], lock);
   const lines = items.map(({ id, quantity }) => {
     const book = found.get(id);
     if (!book) throw new UserError('Có sách trong giỏ không còn được bán. Vui lòng xem lại giỏ hàng.');
     if (book.stock < quantity) {
       throw new UserError(book.stock ? `“${book.title}” chỉ còn ${book.stock} cuốn.` : `“${book.title}” đã hết hàng.`);
     }
-    return { book, quantity };
+    const offer = flash.get(id) ?? null;
+    return { book, quantity, price: unitPrice({ price: book.price, flash: offer }, quantity), flash: flashApplies(offer, quantity) ? offer : null };
   });
-  const subtotal = lines.reduce((sum, l) => sum + l.book.price * l.quantity, 0);
-  const { shippingFee, freeShippingFrom } = await readSettings(tx as DB);
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  const { shippingFee, freeShippingFrom, giftFee } = await readSettings(tx as DB);
   const shipping = freeShippingFrom > 0 && subtotal >= freeShippingFrom ? 0 : shippingFee;
   const voucher = voucherCode?.trim().toUpperCase() || null;
   const discount = voucher ? await voucherDiscount(tx, voucher, lines, subtotal, shipping, customer, lock) : 0;
-  return { lines, subtotal, shipping, discount, total: subtotal + shipping - discount, voucher };
+  const gift = customer.giftWrap ? giftFee : 0;
+  return { lines, subtotal, shipping, gift, discount, total: subtotal + shipping + gift - discount, voucher };
 }
 
 export type OrderInput = {
   items: CartItem[]; voucher: string | null; expectedTotal: number;
   userId: number | null; email: string; receiver: string; phone: string; address: string; note: string;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PaymentMethod; giftWrap?: boolean; giftMessage?: string;
 };
 
 export async function placeOrder(db: DB, input: OrderInput): Promise<Order> {
@@ -107,16 +128,19 @@ export async function placeOrder(db: DB, input: OrderInput): Promise<Order> {
       code: newOrderCode(), accessKey: newToken().slice(0, 24), userId: input.userId, email: input.email,
       receiver: input.receiver, phone: input.phone, address: input.address, note: input.note, paymentMethod: input.paymentMethod,
       subtotal: quote.subtotal, shipping: quote.shipping, discount: quote.discount, total: quote.total, voucherCode: quote.voucher,
+      giftWrap: Boolean(input.giftWrap), giftFee: quote.gift, giftMessage: input.giftWrap ? input.giftMessage ?? '' : '',
       expiresAt: minutes === null ? null : new Date(Date.now() + minutes * 60_000),
     }).returning();
     if (!order) throw new Error('Không tạo được đơn hàng');
-    await tx.insert(orderItems).values(quote.lines.map(({ book, quantity }) => ({
-      orderId: order.id, bookId: book.id, title: book.title, slug: book.slug, image: book.image, price: book.price, quantity,
+    await tx.insert(orderItems).values(quote.lines.map(({ book, quantity, price, flash }) => ({
+      orderId: order.id, bookId: book.id, title: book.title, slug: book.slug, image: book.image, price, quantity, flashItemId: flash?.itemId ?? null,
     })));
-    for (const { book, quantity } of quote.lines) {
+    for (const { book, quantity, flash } of quote.lines) {
+      if (flash) await tx.update(flashItems).set({ sold: sql`${flashItems.sold} + ${quantity}` }).where(eq(flashItems.id, flash.itemId));
       await tx.update(books).set({ stock: sql`${books.stock} - ${quantity}`, sold: sql`${books.sold} + ${quantity}` }).where(eq(books.id, book.id));
     }
     if (quote.voucher) await tx.update(vouchers).set({ used: sql`${vouchers.used} + 1` }).where(eq(vouchers.code, quote.voucher));
+    if (input.userId) await tx.delete(cartItems).where(and(eq(cartItems.userId, input.userId), inArray(cartItems.bookId, quote.lines.map(l => l.book.id))));
     await addEvent(tx, order.id, 'Đơn hàng được tạo.');
     return order;
   });
@@ -136,6 +160,7 @@ async function cancelLocked(tx: Tx, order: Order, reason: string): Promise<Order
   for (const item of items) {
     await tx.update(books).set({ stock: sql`${books.stock} + ${item.quantity}`, sold: sql`greatest(0, ${books.sold} - ${item.quantity})` })
       .where(eq(books.id, item.bookId));
+    if (item.flashItemId) await tx.update(flashItems).set({ sold: sql`greatest(0, ${flashItems.sold} - ${item.quantity})` }).where(eq(flashItems.id, item.flashItemId));
   }
   if (order.voucherCode) {
     await tx.update(vouchers).set({ used: sql`greatest(0, ${vouchers.used} - 1)` }).where(eq(vouchers.code, order.voucherCode));
@@ -144,6 +169,7 @@ async function cancelLocked(tx: Tx, order: Order, reason: string): Promise<Order
     .set({ status: 'cancelled', paymentStatus: order.paymentStatus === 'paid' ? 'refund_needed' : order.paymentStatus, expiresAt: null })
     .where(eq(orders.id, order.id)).returning();
   await addEvent(tx, order.id, reason);
+  await notifyOrder(tx, updated!, reason);
   return updated!;
 }
 
@@ -165,6 +191,8 @@ export const changeStatus = (db: DB, orderId: number, next: OrderStatus) => db.t
   const [updated] = await tx.update(orders)
     .set({ status: next, paymentStatus: next === 'completed' ? 'paid' : order.paymentStatus }).where(eq(orders.id, orderId)).returning();
   await addEvent(tx, orderId, `Trạng thái: ${ORDER_STATUS[next]}.`);
+  const stars = next === 'completed' ? await awardOrder(tx, updated!) : 0;
+  await notifyOrder(tx, updated!, stars ? `Bạn được cộng ${stars} sao. Hãy đánh giá sách để nhận thêm.` : next === 'shipping' ? 'Sách đang trên đường đến bạn.' : 'Nhà sách đang chuẩn bị sách cho bạn.');
   return updated!;
 });
 
@@ -175,7 +203,9 @@ export const confirmMoney = (db: DB, orderId: number) => db.transaction(async tx
   if (!paidByBank && order.paymentStatus !== 'refund_needed') throw new UserError('Đơn hàng này không cần xác nhận tiền.');
   const [updated] = await tx.update(orders).set({ paymentStatus: paidByBank ? 'paid' : 'refunded', expiresAt: null })
     .where(eq(orders.id, orderId)).returning();
-  await addEvent(tx, orderId, paidByBank ? 'Đã nhận được chuyển khoản.' : 'Đã hoàn tiền cho khách.');
+  const news = paidByBank ? 'Đã nhận được chuyển khoản.' : 'Đã hoàn tiền cho khách.';
+  await addEvent(tx, orderId, news);
+  await notifyOrder(tx, updated!, news);
   return updated!;
 });
 

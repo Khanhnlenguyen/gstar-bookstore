@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: 'Liên hệ' };
 export default async function ContactPage() {
   const user = await getUser();
   return (
-    <div className="wrap max-w-2xl pt-10">
+    <div className="wrap max-w-2xl pt-12">
       <PageTitle note="Hỏi về đơn hàng, góp ý hoặc đề nghị nhà sách nhập thêm đầu sách. Câu trả lời được gửi qua email.">Liên hệ</PageTitle>
-      <ActionForm action={contactAction} className="grid gap-4 sm:grid-cols-2" resetOnSuccess inlineSuccess>
+      <ActionForm action={contactAction} className="panel grid gap-4 sm:grid-cols-2 sm:p-8!" resetOnSuccess inlineSuccess>
         <Field name="name" label="Họ tên" defaultValue={user?.name} autoComplete="name" wrapClass="sm:col-span-2" />
         <Field name="email" label="Email" type="email" defaultValue={user?.email} autoComplete="email" />
         <Field name="phone" label="Số điện thoại (không bắt buộc)" type="tel" defaultValue={user?.phone} autoComplete="tel" />

@@ -50,6 +50,7 @@ async function open(): Promise<DB> {
   const local = await connectPglite(dir);
   await local.migrate();
   await (await import('./seed')).seed(local.db);
+  await (await import('./seed-extras')).seedExtras(local.db);
   return local.db;
 }
 

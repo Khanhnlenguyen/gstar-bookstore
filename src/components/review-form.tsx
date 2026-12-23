@@ -14,9 +14,9 @@ export function ReviewForm({ bookId }: { bookId: number }) {
       <fieldset className="my-4">
         <legend className="mb-1 text-sm font-semibold">Số sao</legend>
         <div className="flex">{[1, 2, 3, 4, 5].map(i => (
-          <label key={i} className="p-1 has-focus-visible:outline-3 has-focus-visible:outline-berry">
+          <label key={i} className="cursor-pointer p-1 has-focus-visible:outline-3 has-focus-visible:outline-ruby">
             <input type="radio" name="rating" value={i} checked={rating === i} onChange={() => setRating(i)} className="sr-only" aria-label={`${i} sao`} />
-            <Star size={30} aria-hidden className={i <= rating ? 'fill-star text-[#c99a00]' : 'text-cocoa/30'} />
+            <Star size={34} aria-hidden className={i <= rating ? 'scale-110 fill-star text-[#c99a00] transition-transform' : 'text-ink/30 transition-transform hover:scale-110'} />
           </label>
         ))}</div>
       </fieldset>

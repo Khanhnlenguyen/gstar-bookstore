@@ -38,8 +38,8 @@ export default async function AdminBook({ params }: { params: Promise<{ id: stri
         <Field name="cover" label="Loại bìa" defaultValue={book?.cover} maxLength={40} wrapClass="sm:col-span-2" />
         <TextField name="description" label="Giới thiệu sách" rows={9} defaultValue={book?.description} maxLength={10000} wrapClass="sm:col-span-6" />
         <ImageField current={book?.image} />
-        <label className="flex items-center gap-2 sm:col-span-6"><input type="checkbox" name="active" defaultChecked={book?.active ?? true} className="size-5 accent-berry" />Bán trên cửa hàng</label>
-        <div className="flex gap-3 sm:col-span-6"><SubmitButton>Lưu sách</SubmitButton>{book?.active && <Link href={`/sach/${book.slug}`} className="btn btn-line">Xem trên cửa hàng</Link>}</div>
+        <label className="flex items-center gap-2 sm:col-span-6"><input type="checkbox" name="active" defaultChecked={book?.active ?? true} className="size-5 accent-emerald dark:accent-star" />Bán trên cửa hàng</label>
+        <div className="flex flex-wrap gap-3 sm:col-span-6"><SubmitButton>Lưu sách</SubmitButton>{book?.active && <Link href={`/sach/${book.slug}`} className="btn btn-line">Xem trên cửa hàng</Link>}</div>
       </ActionForm>
     </>
   );

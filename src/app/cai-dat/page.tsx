@@ -12,10 +12,10 @@ export default async function SetupPage() {
   if (await hasAdmin(await getDb())) redirect('/dang-nhap?tiep=/admin');
   return (
     <main className="grid min-h-dvh place-items-center bg-star p-4">
-      <div className="w-full max-w-md bg-white p-6 sm:p-8">
+      <div className="w-full max-w-md bg-card p-6 sm:p-8">
         <img src="/logo.png" alt="G-STAR Bookstore" className="h-14" />
         <h1 className="mt-6 text-3xl">Tạo quản trị viên</h1>
-        <p className="mt-2 mb-6 text-cocoa-soft">Website chưa có quản trị viên. Tài khoản đầu tiên tạo tại đây sẽ có toàn quyền, và trang này sẽ tự đóng.</p>
+        <p className="mt-2 mb-6 text-ink-soft">Website chưa có quản trị viên. Tài khoản đầu tiên tạo tại đây sẽ có toàn quyền, và trang này sẽ tự đóng.</p>
         <ActionForm action={setupAction} className="space-y-4">
           <Field name="name" label="Họ tên" autoComplete="name" />
           <Field name="email" label="Email" type="email" autoComplete="email" />

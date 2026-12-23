@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from 'react';
 
 const KEY = 'gstar-gio-hang';
+/** Có thay đổi chưa gửi lên máy chủ */
+const DIRTY = 'gstar-gio-chua-luu';
 export const MAX_PER_BOOK = 20;
 export type CartItem = { id: number; quantity: number };
 
@@ -29,9 +31,14 @@ function snapshot(): CartItem[] {
   return items;
 }
 
+export const readCart = snapshot;
+export const isDirty = () => { try { return localStorage.getItem(DIRTY) === '1'; } catch { return false; } };
+export const markSaved = () => { try { localStorage.removeItem(DIRTY); } catch { /* bỏ qua */ } };
+
 function save(next: CartItem[]) {
   const text = JSON.stringify(next);
-  try { localStorage.setItem(KEY, text); } catch { memory = text; }
+  if (text === (readRaw() ?? '[]')) return;
+  try { localStorage.setItem(KEY, text); localStorage.setItem(DIRTY, '1'); } catch { memory = text; }
   window.dispatchEvent(new Event('gstar-cart'));
 }
 
@@ -60,5 +67,6 @@ export const cart = {
   set: (id: number, quantity: number) => save(snapshot().map(i => i.id === id ? { id, quantity } : i)),
   keep: (ids: number[]) => save(snapshot().filter(i => ids.includes(i.id))),
   remove: (id: number) => save(snapshot().filter(i => i.id !== id)),
+  replace: (next: CartItem[]) => save(next),
   clear: () => save([]),
 };

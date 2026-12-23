@@ -15,6 +15,7 @@ export default async function AdminSettings() {
       <ActionForm action={settingsAction} className="panel grid max-w-2xl gap-5 sm:grid-cols-2">
         <Field name="shippingFee" label="Phí giao hàng (₫)" type="number" min={0} defaultValue={s.shippingFee} />
         <Field name="freeShippingFrom" label="Miễn phí giao hàng từ (₫)" type="number" min={0} defaultValue={s.freeShippingFrom} hint="Nhập 0 nếu không miễn phí" />
+        <Field name="giftFee" label="Phí gói quà mỗi đơn (₫)" type="number" min={0} defaultValue={s.giftFee} wrapClass="sm:col-span-2 sm:max-w-[calc(50%-.625rem)]" />
         <Field name="announcement" label="Thông báo đầu trang" defaultValue={s.announcement} maxLength={150} hint="Bỏ trống để hiện mức miễn phí giao hàng" wrapClass="sm:col-span-2" />
         <Field name="contactEmail" label="Email liên hệ" type="email" defaultValue={s.contactEmail} hint="Hiện ở chân trang" />
         <Field name="contactPhone" label="Điện thoại liên hệ" defaultValue={s.contactPhone} hint="Hiện ở chân trang" />

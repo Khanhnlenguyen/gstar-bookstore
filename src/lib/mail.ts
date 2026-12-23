@@ -37,12 +37,12 @@ export async function sendMail(db: DB, mail: Mail): Promise<'sent' | 'failed' | 
 }
 
 function layout(title: string, body: string, button?: { label: string; url: string }): string {
-  return `<!doctype html><html lang="vi"><body style="margin:0;background:#f5f2f1;font-family:Arial,Helvetica,sans-serif;color:#3b2320">
+  return `<!doctype html><html lang="vi"><body style="margin:0;background:#eef5f2;font-family:Arial,Helvetica,sans-serif;color:#10231f">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff" cellpadding="0" cellspacing="0">
-<tr><td style="background:#ffdf1b;padding:18px 28px;font-size:20px;font-weight:bold">G-STAR Bookstore</td></tr>
+<tr><td style="background:#062b27;color:#ffd91f;padding:18px 28px;font-size:20px;font-weight:bold">G-STAR Bookstore</td></tr>
 <tr><td style="padding:28px;font-size:15px;line-height:1.6"><h1 style="font-size:22px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}
-${button ? `<p style="margin:24px 0"><a href="${escapeHtml(button.url)}" style="background:#bf2259;color:#fff;padding:12px 22px;text-decoration:none;font-weight:bold;border-radius:6px;display:inline-block">${escapeHtml(button.label)}</a></p><p style="font-size:13px;color:#7a6663">Nếu nút không bấm được, hãy mở địa chỉ này: <br>${escapeHtml(button.url)}</p>` : ''}
+${button ? `<p style="margin:24px 0"><a href="${escapeHtml(button.url)}" style="background:#d4144f;color:#fff;padding:12px 22px;text-decoration:none;font-weight:bold;border-radius:6px;display:inline-block">${escapeHtml(button.label)}</a></p><p style="font-size:13px;color:#5a6e69">Nếu nút không bấm được, hãy mở địa chỉ này: <br>${escapeHtml(button.url)}</p>` : ''}
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -66,18 +66,23 @@ export const resetMail = (to: string, name: string, token: string) => simple(to,
 export const replyMail = (to: string, name: string, question: string, reply: string): Mail => simple(to, 'Phản hồi từ G-STAR Bookstore',
   [`Chào ${name},`, ...reply.split(/\n+/), `Nội dung bạn đã gửi: “${question.slice(0, 500)}”`]);
 
+export const restockMail = (to: string, title: string, slug: string) => simple(to, `“${title}” đã có hàng`,
+  [`Cuốn sách bạn chờ, “${title}”, vừa về kho. Số lượng có hạn nên bạn hãy đặt sớm.`], { label: 'Xem sách', url: `${siteUrl()}/sach/${slug}` });
+
 export const orderUrl = (order: Order) => `${siteUrl()}/don-hang/${order.code}?key=${order.accessKey}`;
 
 function orderMail(order: Order, items: OrderItem[], subject: string, intro: string): Mail {
-  const cell = 'padding:8px 0;border-bottom:1px solid #eee6e4';
-  const row = (label: string, value: string, bold = false) => `<tr><td style="padding:4px 0${bold ? ';font-weight:bold' : ''}">${escapeHtml(label)}</td><td align="right" style="padding:4px 0${bold ? ';font-weight:bold;color:#bf2259' : ''}">${escapeHtml(value)}</td></tr>`;
+  const cell = 'padding:8px 0;border-bottom:1px solid #d9e6e1';
+  const row = (label: string, value: string, bold = false) => `<tr><td style="padding:4px 0${bold ? ';font-weight:bold' : ''}">${escapeHtml(label)}</td><td align="right" style="padding:4px 0${bold ? ';font-weight:bold;color:#d4144f' : ''}">${escapeHtml(value)}</td></tr>`;
   const sums: [string, string, boolean?][] = [
     ['Tạm tính', money(order.subtotal)], ['Phí giao hàng', money(order.shipping)],
+    ...(order.giftWrap ? [['Gói quà', money(order.giftFee)] as [string, string]] : []),
     ...(order.discount ? [[`Mã ${order.voucherCode}`, `-${money(order.discount)}`] as [string, string]] : []), ['Tổng cộng', money(order.total), true],
   ];
-  const facts = [`Giao đến: ${order.receiver}, ${order.phone}, ${order.address}`, `Thanh toán: ${PAYMENT_METHOD[order.paymentMethod]} (${PAYMENT_STATUS[order.paymentStatus].toLowerCase()})`];
+  const facts = [`Giao đến: ${order.receiver}, ${order.phone}, ${order.address}`, `Thanh toán: ${PAYMENT_METHOD[order.paymentMethod]} (${PAYMENT_STATUS[order.paymentStatus].toLowerCase()})`,
+    ...(order.giftMessage ? [`Lời nhắn trên thiệp: ${order.giftMessage}`] : [])];
   const body = `${paragraph(intro)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin:16px 0">
-${items.map(i => `<tr><td style="${cell}">${escapeHtml(i.title)}<br><span style="color:#7a6663">${i.quantity} x ${money(i.price)}</span></td><td align="right" style="${cell}">${money(i.price * i.quantity)}</td></tr>`).join('')}
+${items.map(i => `<tr><td style="${cell}">${escapeHtml(i.title)}<br><span style="color:#5a6e69">${i.quantity} x ${money(i.price)}</span></td><td align="right" style="${cell}">${money(i.price * i.quantity)}</td></tr>`).join('')}
 ${sums.map(s => row(...s)).join('')}</table>${facts.map(paragraph).join('')}`;
   const button = { label: 'Xem đơn hàng', url: orderUrl(order) };
   return {

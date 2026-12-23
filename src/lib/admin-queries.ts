@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, lte, or, sql, sum } from 'drizzle-orm';
 import { getDb } from './db';
-import { books, categories, emails, messages, orderItems, orders, reviews, users, vouchers } from './db/schema';
+import { books, categories, collectionBooks, collections, emails, flashItems, flashSales, messages, orderItems, orders, posts, reviews, starEvents, users, vouchers } from './db/schema';
 import type { OrderStatus } from './order-status';
 import { fold } from './text';
 
@@ -76,7 +76,7 @@ export async function listUsers(filter: { q?: string; page?: number }) {
   return { items, total, page, pages };
 }
 
-export const listVouchers = async () => (await getDb()).select().from(vouchers).orderBy(desc(vouchers.active), asc(vouchers.code));
+export const listVouchers = async () => (await getDb()).select().from(vouchers).where(sql`${vouchers.userId} is null`).orderBy(desc(vouchers.active), asc(vouchers.code));
 export const listMessages = async () => (await getDb()).select().from(messages).orderBy(sql`${messages.repliedAt} is not null`, desc(messages.id)).limit(200);
 export const listEmails = async () => (await getDb()).select().from(emails).orderBy(desc(emails.id)).limit(100);
 export const listReviews = async () => (await getDb())
@@ -92,4 +92,31 @@ export async function pendingWork() {
     db.select({ total: count() }).from(messages).where(sql`${messages.repliedAt} is null`),
   ]);
   return { pending: pending?.total ?? 0, unread: unread?.total ?? 0 };
+}
+
+export async function listFlashSales() {
+  const db = await getDb();
+  const [sales, items] = await Promise.all([
+    db.select().from(flashSales).orderBy(desc(flashSales.endsAt)).limit(50),
+    db.select({ item: flashItems, title: books.title, image: books.image, price: books.price, stock: books.stock }).from(flashItems).innerJoin(books, eq(books.id, flashItems.bookId)).orderBy(asc(flashItems.id)),
+  ]);
+  return sales.map(sale => ({ sale, items: items.filter(i => i.item.saleId === sale.id) }));
+}
+
+export async function listCollections() {
+  const db = await getDb();
+  const [list, links] = await Promise.all([db.select().from(collections).orderBy(asc(collections.position), asc(collections.id)), db.select().from(collectionBooks).orderBy(asc(collectionBooks.position))]);
+  return list.map(c => ({ ...c, bookIds: links.filter(l => l.collectionId === c.id).map(l => l.bookId) }));
+}
+
+export const listPosts = async () => (await getDb()).select().from(posts).orderBy(desc(posts.id));
+
+/** Danh sách sách rút gọn cho các ô chọn sách */
+export type BookOption = { id: number; title: string; image: string; price: number };
+export const bookOptions = async (): Promise<BookOption[]> => (await getDb()).select({ id: books.id, title: books.title, image: books.image, price: books.price }).from(books).where(eq(books.active, true)).orderBy(asc(books.title));
+
+export async function starBalances(ids: number[]) {
+  if (!ids.length) return new Map<number, number>();
+  const rows = await (await getDb()).select({ id: starEvents.userId, total: sum(starEvents.amount).mapWith(Number) }).from(starEvents).where(inArray(starEvents.userId, ids)).groupBy(starEvents.userId);
+  return new Map(rows.map(r => [r.id, r.total]));
 }

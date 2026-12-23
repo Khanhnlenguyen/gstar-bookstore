@@ -1,6 +1,7 @@
 /** Chạy trước mỗi lần build trên Vercel: cập nhật lược đồ và nạp dữ liệu ban đầu */
 import { connectPostgres } from '../src/lib/db';
 import { seed } from '../src/lib/db/seed';
+import { seedExtras } from '../src/lib/db/seed-extras';
 
 async function main() {
   // Ưu tiên kết nối trực tiếp của Neon vì migration cần giữ khóa trong suốt phiên
@@ -13,6 +14,7 @@ async function main() {
   try {
     await pg.migrate();
     console.log((await seed(pg.db)) ? 'Đã tạo bảng và nạp 40 cuốn sách.' : 'Cơ sở dữ liệu đã được cập nhật.');
+    if (await seedExtras(pg.db)) console.log('Đã thêm bộ sưu tập, bài viết và một đợt flash sale mẫu.');
   } finally {
     await pg.close();
   }

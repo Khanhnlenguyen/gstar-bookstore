@@ -1,14 +1,24 @@
+import { BookOpen, Clock, Gift, Star, Truck, Zap } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { Expand } from '@/components/expand';
 import { BookGrid, Price, SaleTag, Stars } from '@/components/book-card';
 import { BuyBox, WishButton } from '@/components/book-bits';
+import { BookViewer } from '@/components/book-viewer';
+import { Countdown } from '@/components/countdown';
+import { ReviewList, ShareButton, StockAlert, Together } from '@/components/detail-bits';
+import { RecentBooks } from '@/components/recent';
 import { ReviewForm } from '@/components/review-form';
 import { getUser } from '@/lib/auth';
-import { siteUrl } from '@/lib/env';
-import { bookReviews, canReview, getBook, relatedBooks, wishlistIds } from '@/lib/queries';
-import { formatDate, money } from '@/lib/text';
+import { mailConfig, siteUrl } from '@/lib/env';
+import { FLASH_PER_ORDER, unitPrice } from '@/lib/pricing';
+import { authorsOf, bookReviews, boughtTogether, canReview, getBook, relatedBooks, wishlistIds } from '@/lib/queries';
+import { getSettings } from '@/lib/settings';
+import { money } from '@/lib/text';
+import { REVIEW_STARS } from '@/lib/tiers';
+import { toneOf } from '@/lib/tone';
 
 type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (props: Props) => (await getBook(decodeURIComponent((await props.params).slug))) ?? notFound());
@@ -19,64 +29,84 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: `${book.title} - ${book.author}`, description, alternates: { canonical: `/sach/${book.slug}` }, openGraph: { title: book.title, description, images: [book.image] } };
 }
 
+/** Ước tính 1,4 phút cho một trang chữ, 0,35 phút cho một trang truyện tranh */
+function readingTime(pages: number, comic: boolean): string {
+  const minutes = pages * (comic ? 0.35 : 1.4);
+  return minutes < 60 ? `${Math.max(10, Math.round(minutes / 5) * 5)} phút` : `${(Math.round(minutes / 30) / 2).toLocaleString('vi-VN')} giờ`;
+}
+
 export default async function BookPage(props: Props) {
-  const { book, category, rating, reviewCount } = await load(props);
+  const { book, category, rating, reviewCount, flash } = await load(props);
   const user = await getUser();
-  const [reviews, related, saved, allowed] = await Promise.all([
-    bookReviews(book.id), relatedBooks(book.id, book.categoryId, book.author), user ? wishlistIds(user.id) : [] as number[], user ? canReview(user.id, book.id) : false,
+  const [reviews, related, together, saved, allowed, settings] = await Promise.all([
+    bookReviews(book.id, user?.id), relatedBooks(book.id, book.categoryId, book.author), boughtTogether(book.id, book.categoryId), user ? wishlistIds(user.id) : [] as number[],
+    user ? canReview(user.id, book.id) : false, getSettings(),
   ]);
+  const priced = { ...book, flash };
+  const now = unitPrice(priced);
   const facts: [string, string][] = [
-    ['Tác giả', book.author], ['ISBN', book.isbn], ['Số trang', book.pages ? String(book.pages) : ''], ['Kích thước', book.dimensions && `${book.dimensions} cm`],
+    ['Tác giả', book.author], ['Thể loại', category.name], ['ISBN', book.isbn], ['Số trang', book.pages ? String(book.pages) : ''], ['Kích thước', book.dimensions && `${book.dimensions} cm`],
     ['Bìa', book.cover], ['Trọng lượng', book.weight ? `${book.weight} g` : ''],
   ];
   const jsonLd = {
-    '@context': 'https://schema.org', '@type': 'Book', name: book.title, author: { '@type': 'Person', name: book.author }, isbn: book.isbn || undefined, image: new URL(book.image, siteUrl()).href,
-    offers: { '@type': 'Offer', price: book.price, priceCurrency: 'VND', availability: `https://schema.org/${book.stock ? 'InStock' : 'OutOfStock'}`, url: `${siteUrl()}/sach/${book.slug}` },
+    '@context': 'https://schema.org', '@type': 'Book', name: book.title, author: authorsOf(book.author).map(a => ({ '@type': 'Person', name: a.name })), isbn: book.isbn || undefined, numberOfPages: book.pages || undefined, image: new URL(book.image, siteUrl()).href,
+    offers: { '@type': 'Offer', price: now, priceCurrency: 'VND', availability: `https://schema.org/${book.stock ? 'InStock' : 'OutOfStock'}`, url: `${siteUrl()}/sach/${book.slug}` },
     ...(rating !== null ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating, reviewCount } } : {}),
   };
   return (
-    <div className="wrap pt-6">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <nav aria-label="Đường dẫn" className="mb-6 text-sm text-cocoa-soft"><Link href="/sach" className="hover:underline">Tất cả sách</Link> / <Link href={`/sach?the-loai=${category.slug}`} className="hover:underline">{category.name}</Link></nav>
-      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,20rem)_1fr] lg:grid-cols-[24rem_1fr] lg:gap-14">
-        <div className="relative mx-auto w-full max-w-72 md:sticky md:top-6 md:max-w-none">
-          <div className="cover"><img src={book.image} alt={`Bìa sách ${book.title}`} width={560} height={840} className="w-full" /></div>
-          <SaleTag book={book} className="absolute top-4 left-0 z-10 text-lg" />
-        </div>
-        <div>
-          <h1 className="text-3xl leading-tight sm:text-[2.6rem]">{book.title}</h1>
-          <p className="mt-2 text-lg"><Link href={`/sach?q=${encodeURIComponent(book.author)}`} className="hover:text-berry hover:underline">{book.author}</Link></p>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-cocoa-soft">
-            {rating !== null ? <><Stars value={rating} /><a href="#danh-gia" className="hover:underline">{rating.toLocaleString('vi-VN')} trên 5, {reviewCount} đánh giá</a></> : <a href="#danh-gia" className="hover:underline">Chưa có đánh giá</a>}
-            {book.sold > 0 && <span>Đã bán {book.sold}</span>}
-          </p>
-          <div className="mt-5"><Price price={book.price} oldPrice={book.oldPrice} large /></div>
-          {book.oldPrice > book.price && <p className="mt-1 text-sm text-leaf">Tiết kiệm {money(book.oldPrice - book.price)}</p>}
-          <p className={`mt-4 text-sm font-semibold ${book.stock ? 'text-leaf' : 'text-berry'}`}>{book.stock > 10 ? 'Còn hàng' : book.stock ? `Chỉ còn ${book.stock} cuốn` : 'Hết hàng'}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3"><BuyBox id={book.id} stock={book.stock} /><WishButton id={book.id} saved={saved.includes(book.id)} title={book.title} wide /></div>
-          <div className="mt-10 max-w-[70ch] border-t border-line pt-8">
-            <h2 className="text-2xl">Giới thiệu sách</h2>
-            <p className="mt-4 leading-relaxed whitespace-pre-line">{book.description || 'Sách chưa có phần giới thiệu.'}</p>
+      <div className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] [mask-image:linear-gradient(#000,transparent)]" style={{ background: `radial-gradient(50rem 30rem at 22% 30%, color-mix(in oklab, ${toneOf(book.image)} 38%, transparent), transparent 70%)` }} />
+        <div className="wrap relative pt-6">
+          <nav aria-label="Đường dẫn" className="mb-6 text-sm text-ink-soft"><Link href="/sach" className="hover:underline">Tất cả sách</Link> / <Link href={`/sach?the-loai=${category.slug}`} className="hover:underline">{category.name}</Link></nav>
+          <div className="grid items-start gap-10 md:grid-cols-2 lg:grid-cols-[30rem_1fr] lg:gap-14" data-book={book.id}>
+            <div className="relative md:sticky md:top-24"><BookViewer id={book.id} image={book.image} title={book.title} pages={book.pages} /><SaleTag book={priced} className="absolute top-0 left-0 z-10 rounded-l-full !px-4 text-lg" /></div>
+            <div>
+              <h1 className="text-3xl leading-tight sm:text-[2.7rem]">{book.title}</h1>
+              <p className="mt-3 text-lg">{authorsOf(book.author).map((a, i) => <span key={a.slug}>{i > 0 && ', '}<Link href={`/tac-gia/${a.slug}`} className="underline-grow pb-0.5 hover:text-ruby">{a.name}</Link></span>)}</p>
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
+                {rating !== null ? <><Stars value={rating} /><a href="#danh-gia" className="hover:underline">{rating.toLocaleString('vi-VN')} trên 5, {reviewCount} đánh giá</a></> : <a href="#danh-gia" className="hover:underline">Chưa có đánh giá</a>}
+                {book.sold > 0 && <span>Đã bán {book.sold}</span>}
+              </p>
+              {flash && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[linear-gradient(105deg,#8f0a35,#d4144f_60%,#ff5a3c)] px-5 py-3 text-white">
+                  <p className="flex items-center gap-2 font-semibold"><Zap aria-hidden className="fill-star text-star" />Flash sale, còn {flash.left} suất</p><Countdown to={flash.endsAt} label="Flash sale kết thúc sau" small />
+                </div>
+              )}
+              <div className="mt-6"><Price book={priced} large /></div>
+              {book.oldPrice > now && <p className="mt-1 text-leaf">Tiết kiệm {money(book.oldPrice - now)} so với giá bìa</p>}
+              {flash && <p className="mt-1 text-sm text-ink-soft">Giá flash sale áp dụng cho tối đa {Math.min(FLASH_PER_ORDER, flash.left)} cuốn mỗi đơn.</p>}
+              <p className={`mt-4 text-sm font-semibold ${book.stock ? 'text-leaf' : 'text-ruby'}`}>{book.stock > 10 ? 'Còn hàng' : book.stock ? `Chỉ còn ${book.stock} cuốn` : 'Hết hàng'}</p>
+              <div className="mt-4">{book.stock ? <BuyBox id={book.id} stock={book.stock} /> : <StockAlert bookId={book.id} email={user?.email} canMail={Boolean(mailConfig())} />}</div>
+              <div className="mt-3 flex flex-wrap gap-3"><WishButton id={book.id} saved={saved.includes(book.id)} title={book.title} wide /><ShareButton title={book.title} /></div>
+              <ul className="mt-7 grid gap-x-6 gap-y-3 border-y border-line py-5 text-[0.95rem] sm:grid-cols-2">
+                <Perk icon={Truck}>{settings.freeShippingFrom ? `Miễn phí giao cho đơn từ ${money(settings.freeShippingFrom)}` : `Phí giao ${money(settings.shippingFee)}`}</Perk>
+                <Perk icon={Star}>Nhận {Math.floor(now / 1000)} sao khi giao xong</Perk>
+                <Perk icon={Gift}>Có gói quà kèm thiệp</Perk>
+                {book.pages > 0 && <Perk icon={Clock}>Đọc khoảng {readingTime(book.pages, category.slug === 'manga-comic')}</Perk>}
+              </ul>
+              <div className="mt-9 max-w-[68ch]"><h2 className="flex items-center gap-3 text-2xl"><BookOpen aria-hidden className="text-emerald dark:text-star" />Giới thiệu sách</h2><div className="mt-4"><Expand><p className="text-[1.05rem] leading-[1.75] whitespace-pre-line">{book.description || 'Sách chưa có phần giới thiệu.'}</p></Expand></div></div>
+              <h2 className="mt-10 text-2xl">Thông tin chi tiết</h2>
+              <dl className="mt-4 max-w-xl overflow-hidden rounded-2xl border border-line">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex px-4 py-2.5 odd:bg-mist"><dt className="w-36 shrink-0 text-ink-soft">{k}</dt><dd>{v}</dd></div>)}</dl>
+            </div>
           </div>
-          <h2 className="mt-10 text-2xl">Thông tin chi tiết</h2>
-          <dl className="mt-4 max-w-xl">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex border-b border-line py-2.5"><dt className="w-36 shrink-0 text-cocoa-soft">{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
-
-      <section id="danh-gia" className="mt-16 scroll-mt-6 border-t border-line pt-10">
-        <h2 className="text-2xl sm:text-3xl">Đánh giá của người đọc</h2>
-        <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_24rem]">
-          <div>
-            {reviews.length ? (
-              <ul className="space-y-6">{reviews.map(r => (
-                <li key={r.id} className="border-b border-line pb-6"><p className="flex flex-wrap items-center gap-x-3"><b>{r.name}</b><Stars value={r.rating} /><span className="text-sm text-cocoa-soft">{formatDate(r.createdAt)}</span></p><p className="mt-2 leading-relaxed whitespace-pre-line">{r.content}</p></li>
-              ))}</ul>
-            ) : <p className="text-cocoa-soft">Chưa có đánh giá nào cho cuốn sách này.</p>}
+      <div className="wrap">
+        {book.stock > 0 && together.books.length > 0 && <Together main={{ ...book, rating, reviewCount, flash }} others={together.books} real={together.real} />}
+        <section id="danh-gia" className="mt-20 scroll-mt-24">
+          <h2 className="text-3xl sm:text-4xl">Đánh giá của người đọc</h2>
+          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem]">
+            <div>{reviews.length ? <ReviewList reviews={reviews} /> : <p className="text-ink-soft">Chưa có đánh giá nào. Mỗi đánh giá của người mua được cộng {REVIEW_STARS} sao.</p>}</div>
+            {allowed ? <ReviewForm bookId={book.id} /> : <p className="h-fit rounded-2xl bg-mist p-5 text-sm">Bạn có thể đánh giá sau khi mua và nhận cuốn sách này{!user && <>. <Link href={`/dang-nhap?tiep=/sach/${book.slug}`} className="link">Đăng nhập</Link> nếu bạn đã mua</>}.</p>}
           </div>
-          {allowed ? <ReviewForm bookId={book.id} /> : <p className="bg-sand p-5 text-sm">Bạn có thể đánh giá sau khi mua và nhận cuốn sách này{!user && <>. <Link href={`/dang-nhap?tiep=/sach/${book.slug}`} className="link">Đăng nhập</Link> nếu bạn đã mua</>}.</p>}
-        </div>
-      </section>
-      {related.length > 0 && <section className="mt-16"><h2 className="mb-6 text-2xl sm:text-3xl">Sách cùng thể loại</h2><BookGrid books={related} saved={saved} /></section>}
-    </div>
+        </section>
+        {related.length > 0 && <section className="mt-20"><h2 className="mb-8 text-3xl sm:text-4xl">Sách cùng thể loại</h2><BookGrid books={related} saved={saved} /></section>}
+      </div>
+      <RecentBooks current={book.id} />
+    </>
   );
 }
+
+const Perk = ({ icon: Icon, children }: { icon: typeof Star; children: React.ReactNode }) => <li className="flex items-center gap-2.5"><Icon size={20} aria-hidden className="shrink-0 text-emerald dark:text-star" />{children}</li>;

@@ -15,7 +15,7 @@ export default async function AdminCategories() {
       <ul className="max-w-3xl space-y-3">{categories.map(c => (
         <li key={c.id} className="panel flex flex-wrap items-end gap-3">
           <ActionForm action={saveCategoryAction} className="flex grow flex-wrap items-end gap-3"><input type="hidden" name="id" value={c.id} /><Field name="name" label="Tên" defaultValue={c.name} wrapClass="min-w-48 grow" /><Field name="position" label="Thứ tự" type="number" min={0} defaultValue={c.position} wrapClass="w-24" /><SubmitButton className="btn-line">Lưu</SubmitButton></ActionForm>
-          {c.total ? <p className="py-3 text-sm text-cocoa-soft">{c.total} cuốn</p> : <ActionForm action={deleteCategoryAction} confirm={`Xóa thể loại ${c.name}?`}><input type="hidden" name="id" value={c.id} /><SubmitButton className="btn-line">Xóa</SubmitButton></ActionForm>}
+          {c.total ? <p className="py-3 text-sm text-ink-soft">{c.total} cuốn</p> : <ActionForm action={deleteCategoryAction} confirm={`Xóa thể loại ${c.name}?`}><input type="hidden" name="id" value={c.id} /><SubmitButton className="btn-line">Xóa</SubmitButton></ActionForm>}
         </li>
       ))}</ul>
       <h2 className="mt-10 mb-3 text-xl">Thêm thể loại</h2>

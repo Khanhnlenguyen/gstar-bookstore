@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.95.0",

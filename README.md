@@ -4,7 +4,7 @@
 
 # G-STAR Bookstore
 
-**Website bán sách trực tuyến: tìm sách, đặt hàng, thanh toán, theo dõi đơn và quản trị cửa hàng**
+**Nhà sách trực tuyến với kệ sách ba chiều, flash sale, sao thưởng, gói quà, thanh toán và trang quản trị**
 
 Dự án cá nhân · Môn *Hệ thống và Công nghệ Web* · DHCNTT19A
 Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
@@ -39,41 +39,61 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 
 | Nhóm | Chi tiết |
 |---|---|
-| **Tìm sách** | Gõ không dấu vẫn tìm được, có gợi ý khi gõ. Lọc theo thể loại, giá, còn hàng. Sáu cách sắp xếp, phân trang |
-| **Mua hàng** | Giỏ hàng tự đối chiếu giá và tồn kho mới nhất. Đặt hàng không cần tài khoản |
-| **Mã giảm giá** | Giảm tiền, giảm phần trăm, giảm phí giao hàng. Có điều kiện, số lượt và ngày hết hạn |
+| **Tìm sách** | Gõ không dấu vẫn tìm được, có gợi ý và lịch sử tìm. Lọc theo thể loại, giá, còn hàng. Sáu cách sắp xếp. Xem theo tác giả, theo bộ sưu tập |
+| **Tìm sách hợp bạn** | Trả lời ba câu hỏi, nhà sách rút ra ba cuốn |
+| **Xem sách** | Kéo để xoay cuốn sách ba chiều, xem gáy, ước lượng thời gian đọc, sách mua kèm, sách vừa xem |
+| **Flash sale** | Đồng hồ đếm ngược, số suất có hạn, mỗi đơn tối đa 3 cuốn cùng loại. Hết suất thì tự về giá thường |
+| **Giỏ hàng** | Ngăn kéo giỏ hàng, tự đối chiếu giá và tồn kho. Đăng nhập thì giỏ giống nhau trên mọi thiết bị |
+| **Đặt hàng** | Không cần tài khoản. Gói quà kèm thiệp in lời nhắn, xem trước tấm thiệp khi đang gõ |
 | **Thanh toán** | VNPay, ví MoMo, chuyển khoản VietQR, trả tiền khi nhận hàng. Thanh toán lại được khi lần trước không thành công |
-| **Đơn hàng** | Xem trạng thái và nhật ký, tự hủy đơn, tra cứu bằng mã đơn và email |
-| **Tài khoản** | Xác thực email, quên mật khẩu, sổ địa chỉ, sách yêu thích, đánh giá sách đã mua |
+| **Mã giảm giá** | Giảm tiền, giảm phần trăm, giảm phí giao hàng. Có điều kiện, số lượt và ngày hết hạn |
+| **Sao thưởng** | Tích sao khi mua, khi đánh giá, khi điểm danh. Ba hạng thành viên, đổi sao lấy mã giảm giá riêng |
+| **Đơn hàng** | Thanh tiến trình, nhật ký, tự hủy đơn, mua lại, in phiếu, tra cứu bằng mã đơn và email |
+| **Tài khoản** | Thông báo, xác thực email, quên mật khẩu, sổ địa chỉ, sách yêu thích, báo khi sách có hàng trở lại |
+| **Đánh giá** | Chỉ người đã nhận sách mới viết được. Lọc theo số sao, bình chọn đánh giá hữu ích |
+| **Góc đọc sách** | Bài viết của nhà sách kèm sách liên quan |
 
 ### Quản trị viên
 
 | Nhóm | Chi tiết |
 |---|---|
 | **Tổng quan** | Doanh thu 30 ngày, đơn cần xử lý, sách bán chạy, sách sắp hết |
-| **Đơn hàng** | Lọc, tìm kiếm, chuyển trạng thái đúng trình tự, xác nhận chuyển khoản, hoàn tiền, xuất CSV |
-| **Hàng hóa** | Thêm, sửa, ngừng bán sách, tải ảnh bìa, quản lý thể loại và mã giảm giá |
-| **Khách hàng** | Khóa tài khoản, cấp quyền, ẩn đánh giá, trả lời góp ý qua email |
-| **Vận hành** | Đổi phí giao hàng, xem cổng thanh toán nào đã bật, nhật ký email, gửi thử email |
+| **Đơn hàng** | Lọc, tìm kiếm, chuyển trạng thái đúng trình tự, xác nhận chuyển khoản, hoàn tiền, xem lời nhắn quà, xuất CSV |
+| **Hàng hóa** | Thêm, sửa, ngừng bán sách, tải ảnh bìa, quản lý thể loại |
+| **Khuyến mãi** | Đặt lịch flash sale, giá và số suất từng cuốn, tạo mã giảm giá |
+| **Nội dung** | Bộ sưu tập, bài viết có xem trước |
+| **Khách hàng** | Khóa tài khoản, cấp quyền, tặng hoặc trừ sao, ẩn đánh giá, trả lời góp ý qua email |
+| **Vận hành** | Đổi phí giao hàng, phí gói quà, xem cổng thanh toán nào đã bật, nhật ký email, gửi thử email |
+
+### Hiệu ứng
+
+- Kệ sách ba chiều xoay dưới ánh đèn, màu căn phòng đổi theo bìa sách. Kéo dây đèn để đổi giữa giao diện sáng và tối.
+- Bìa sách trượt liền mạch từ kệ sang trang chi tiết, sách bay vào giỏ khi thêm, sao bung ra khi áp mã hoặc đặt hàng xong.
+- Sách lần lượt đặt lên kệ theo nhịp cuộn trang, làm bằng CSS nên không nặng máy.
+- Người bật chế độ giảm chuyển động trên máy sẽ thấy trang tĩnh, đủ chức năng.
 
 ### Email tự động
 
-Xác thực tài khoản, đặt lại mật khẩu, xác nhận đơn hàng, đã nhận tiền, đơn đổi trạng thái, trả lời góp ý. Email lỗi không làm hỏng đơn hàng và được ghi vào nhật ký.
+Xác thực tài khoản, đặt lại mật khẩu, xác nhận đơn hàng, đã nhận tiền, đơn đổi trạng thái, sách có hàng trở lại, trả lời góp ý. Email lỗi không làm hỏng đơn hàng và được ghi vào nhật ký.
 
 ## Giao diện
 
-| Danh mục | Chi tiết sách |
+| Flash sale | Giao diện tối |
 |:---:|:---:|
+| <img src="docs/screenshots/flash-sale.webp" alt="Trang flash sale"> | <img src="docs/screenshots/toi.webp" alt="Trang chủ khi tắt đèn"> |
+| **Danh mục** | **Chi tiết sách** |
 | <img src="docs/screenshots/danh-muc.webp" alt="Danh mục sách"> | <img src="docs/screenshots/chi-tiet.webp" alt="Chi tiết sách"> |
-| **Giỏ hàng** | **Thanh toán** |
-| <img src="docs/screenshots/gio-hang.webp" alt="Giỏ hàng"> | <img src="docs/screenshots/thanh-toan.webp" alt="Trang thanh toán"> |
-| **Đơn hàng** (mã QR đã được che) | **Mã giảm giá** |
-| <img src="docs/screenshots/don-hang.webp" alt="Đơn hàng chờ chuyển khoản"> | <img src="docs/screenshots/khuyen-mai.webp" alt="Mã giảm giá"> |
-| **Quản trị: tổng quan** | **Quản trị: đơn hàng** |
-| <img src="docs/screenshots/admin.webp" alt="Trang tổng quan của quản trị viên"> | <img src="docs/screenshots/admin-don-hang.webp" alt="Quản lý đơn hàng"> |
+| **Bộ sưu tập** | **Tìm sách hợp bạn** |
+| <img src="docs/screenshots/bo-suu-tap.webp" alt="Các bộ sưu tập"> | <img src="docs/screenshots/goi-y-sach.webp" alt="Ba cuốn sách được gợi ý"> |
+| **Ngăn kéo giỏ hàng** | **Thanh toán và gói quà** |
+| <img src="docs/screenshots/ngan-keo.webp" alt="Ngăn kéo giỏ hàng"> | <img src="docs/screenshots/thanh-toan.webp" alt="Trang thanh toán"> |
+| **Sao thưởng** | **Đơn hàng (mã QR đã được che)** |
+| <img src="docs/screenshots/sao-thuong.webp" alt="Trang sao thưởng"> | <img src="docs/screenshots/don-hang.webp" alt="Đơn hàng chờ chuyển khoản"> |
+| **Quản trị: tổng quan** | **Quản trị: flash sale** |
+| <img src="docs/screenshots/admin.webp" alt="Trang tổng quan của quản trị viên"> | <img src="docs/screenshots/admin-flash.webp" alt="Quản lý flash sale"> |
 
 <div align="center">
-<img src="docs/screenshots/dien-thoai.webp" alt="Giao diện trên điện thoại" width="80%">
+<img src="docs/screenshots/dien-thoai.webp" alt="Giao diện trên điện thoại" width="90%">
 </div>
 
 Ảnh chụp với dữ liệu mẫu, không phải khách hàng hay doanh thu thật.
@@ -89,7 +109,7 @@ npm install
 npm run dev
 ```
 
-Mở <http://localhost:3000>. Lần đầu, website tự tạo cơ sở dữ liệu PostgreSQL nhúng trong thư mục `.data` và nạp 40 cuốn sách. Mở <http://localhost:3000/cai-dat> để tạo tài khoản quản trị. Trang này tự đóng khi đã có quản trị viên.
+Mở <http://localhost:3000>. Lần đầu, website tự tạo cơ sở dữ liệu PostgreSQL nhúng trong thư mục `.data` và nạp 40 cuốn sách, 4 bộ sưu tập, 3 bài viết cùng một đợt flash sale mẫu. Mở <http://localhost:3000/cai-dat> để tạo tài khoản quản trị. Trang này tự đóng khi đã có quản trị viên.
 
 Khi chưa cấu hình email, nội dung thư hiện trong cửa sổ dòng lệnh, nên vẫn thử được chức năng quên mật khẩu.
 
@@ -139,9 +159,9 @@ src/
 │  ├─ admin/         Trang quản trị
 │  └─ api/           IPN VNPay và MoMo, gợi ý tìm kiếm, cron, xuất CSV
 ├─ actions/          Xử lý biểu mẫu ở máy chủ
-├─ components/       Thành phần giao diện
+├─ components/       Thành phần giao diện và hiệu ứng
 └─ lib/
-   ├─ services/      Nghiệp vụ tài khoản, đơn hàng
+   ├─ services/      Nghiệp vụ tài khoản, đơn hàng, giỏ hàng, sao thưởng, thông báo
    ├─ payments/      VNPay, MoMo, ghi nhận kết quả
    └─ db/            Bảng, kết nối, dữ liệu ban đầu
 drizzle/             Tệp SQL cập nhật cơ sở dữ liệu
@@ -158,10 +178,11 @@ tests/               Kiểm thử tự động
 ### Đơn hàng được xử lý thế nào
 
 - Trình duyệt chỉ gửi mã sách và số lượng. Máy chủ tính giá, phí giao hàng, giảm giá và so với tổng tiền khách đang thấy.
-- Trừ kho, dùng mã giảm giá và tạo đơn nằm trong một giao dịch có khóa dòng, nên không bán quá số sách trong kho.
+- Trừ kho, trừ suất flash sale, dùng mã giảm giá và tạo đơn nằm trong một giao dịch có khóa dòng, nên không bán quá số sách trong kho hay quá số suất.
 - Kết quả thanh toán có thể đến hai lần (IPN và trình duyệt). Mỗi giao dịch chỉ được ghi nhận một lần, sau khi kiểm tra chữ ký và số tiền.
-- Đơn VNPay, MoMo chưa trả tự hủy sau 30 phút, đơn chuyển khoản sau 48 giờ. Sách và lượt dùng mã được trả lại.
+- Đơn VNPay, MoMo chưa trả tự hủy sau 30 phút, đơn chuyển khoản sau 48 giờ. Sách, suất flash sale và lượt dùng mã được trả lại.
 - Tiền về khi đơn đã hủy được đánh dấu **Chờ hoàn tiền**.
+- Sao chỉ được cộng khi đơn giao xong, mỗi đơn một lần. Số sao là tổng của sổ ghi cộng trừ, không phải một con số sửa tay.
 
 ## Bảo mật
 
@@ -174,7 +195,9 @@ tests/               Kiểm thử tự động
 
 ## Kiểm thử
 
-`npm test` chạy 19 ca kiểm thử nghiệp vụ, gồm chữ ký VNPay và MoMo, tiền về muộn, mã giảm giá và 12 khách cùng mua 3 cuốn cuối cùng trên PostgreSQL thật. Toàn bộ quy trình của khách và quản trị viên cũng đã được chạy trên trình duyệt Chrome (84 bước, 23/12/2026).
+`npm test` chạy 30 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay và MoMo, tiền về muộn, mã giảm giá, điểm danh và đổi sao. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
+
+Toàn bộ quy trình của khách và quản trị viên được chạy trên trình duyệt Chrome (132 bước, 23/12/2026). 42 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
 
 VNPay và MoMo được kiểm thử bằng dữ liệu ký theo tài liệu trên máy chủ giả lập. Chưa có giao dịch nào chạy qua hệ thống thật của hai cổng, vì cần khóa của tài khoản đối tác.
 
@@ -182,7 +205,7 @@ VNPay và MoMo được kiểm thử bằng dữ liệu ký theo tài liệu tr�
 
 - Hoàn tiền và đối chiếu chuyển khoản do quản trị viên làm thủ công.
 - Phí giao hàng là một mức cố định, chưa kết nối đơn vị vận chuyển.
-- Giỏ hàng lưu theo trình duyệt, chưa đồng bộ giữa các thiết bị.
+- Hiệu ứng theo nhịp cuộn cần trình duyệt mới. Trình duyệt cũ hiện nội dung ngay, không có hiệu ứng này.
 
 ## Tài liệu
 

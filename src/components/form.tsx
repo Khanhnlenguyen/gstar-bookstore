@@ -57,8 +57,8 @@ export function ActionForm({ action, children, className, confirm: question, res
 function FormMessage({ inlineSuccess }: { inlineSuccess?: boolean }) {
   const { state, pending } = useContext(Context);
   if (pending) return null;
-  if (state.error && !state.field) return <p role="alert" className="mt-3 rounded-md bg-berry-soft px-3 py-2 text-sm text-berry-deep">{state.error}</p>;
-  if (inlineSuccess && state.ok) return <p role="status" className="mt-3 rounded-md bg-leaf-soft px-3 py-2 text-sm text-leaf">{state.ok}</p>;
+  if (state.error && !state.field) return <p role="alert" className="mt-3 rounded-xl bg-ruby-soft px-3 py-2 text-sm text-ruby-deep">{state.error}</p>;
+  if (inlineSuccess && state.ok) return <p role="status" className="mt-3 rounded-xl bg-leaf-soft px-3 py-2 text-sm text-leaf">{state.ok}</p>;
   return null;
 }
 
@@ -84,8 +84,8 @@ function Shell({ id, label, hint, error, children, className }: { id: string; la
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{label}</label>
       {children}
-      {hint && !error && <p className="mt-1 text-sm text-cocoa-soft">{hint}</p>}
-      {error && <p id={`${id}-loi`} role="alert" className="mt-1 text-sm font-medium text-berry">{error}</p>}
+      {hint && !error && <p className="mt-1 text-sm text-ink-soft">{hint}</p>}
+      {error && <p id={`${id}-loi`} role="alert" className="mt-1 text-sm font-medium text-ruby">{error}</p>}
     </div>
   );
 }

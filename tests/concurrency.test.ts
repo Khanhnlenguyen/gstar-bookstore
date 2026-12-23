@@ -5,9 +5,11 @@ import EmbeddedPostgres from 'embedded-postgres';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { connectPostgres } from '@/lib/db';
-import { books, orders, vouchers } from '@/lib/db/schema';
+import { books, flashItems, flashSales, orders, starEvents, vouchers } from '@/lib/db/schema';
 import { seed } from '@/lib/db/seed';
+import { register } from '@/lib/services/accounts';
 import { cancelByCustomer, placeOrder } from '@/lib/services/orders';
+import { checkIn, redeem, starBalance } from '@/lib/services/stars';
 import { bookBySlug, orderInput } from './helpers';
 
 // Chạy trên máy chủ PostgreSQL thật vì bản nhúng chỉ có một kết nối, không tạo ra tranh chấp
@@ -50,4 +52,23 @@ it('mua chéo nhiều sách không bị khóa chết, lượt mã giảm giá kh
   await Promise.allSettled([...placed, ...placed].map(o => cancelByCustomer(pg.db, o.id)));
   expect((await bookBySlug(pg.db, 'naruto-tap-70')).stock).toBe(50);
   expect((await pg.db.select().from(orders).where(eq(orders.status, 'cancelled')))).toHaveLength(4);
+});
+
+it('10 người tranh 4 suất flash sale, một người bấm đổi quà nhiều lần', async () => {
+  const book = await bookBySlug(pg.db, 'khong-gia-dinh');
+  const [sale] = await pg.db.insert(flashSales).values({ name: 'Thử', startsAt: new Date(Date.now() - 1000), endsAt: new Date(Date.now() + 3600_000) }).returning();
+  const [item] = await pg.db.insert(flashItems).values({ saleId: sale!.id, bookId: book.id, price: 50_000, quota: 4 }).returning();
+  const inputs = await Promise.all(Array.from({ length: 10 }, (_, i) => orderInput(pg.db, [{ id: book.id, quantity: 1 }], { email: `f${i}@example.com` })));
+  const results = await Promise.allSettled(inputs.map(i => placeOrder(pg.db, i)));
+  // Người đến sau thấy giá đã đổi nên phải xác nhận lại, không ai bị tính sai tiền
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(4);
+  expect((await pg.db.select().from(flashItems).where(eq(flashItems.id, item!.id)))[0]!.sold).toBe(4);
+
+  const user = await register(pg.db, { name: 'Nguyễn Khánh', email: 'sao@example.com', password: 'matkhau123' }, '10.0.0.9');
+  await pg.db.insert(starEvents).values({ userId: user.id, amount: 310, kind: 'admin', note: 'tặng' });
+  const redeemed = await Promise.allSettled(Array.from({ length: 6 }, () => redeem(pg.db, user.id, 'giam-10')));
+  expect(redeemed.filter(r => r.status === 'fulfilled')).toHaveLength(2);
+  expect(await starBalance(pg.db, user.id)).toBe(10);
+  const days = await Promise.allSettled(Array.from({ length: 5 }, () => checkIn(pg.db, user.id)));
+  expect(days.filter(r => r.status === 'fulfilled')).toHaveLength(1);
 });

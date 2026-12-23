@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = {
   announcement: '',
   shippingFee: 30_000,
   freeShippingFrom: 500_000,
+  giftFee: 15_000,
   contactEmail: '',
   contactPhone: '',
 };

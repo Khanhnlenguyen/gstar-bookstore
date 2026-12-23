@@ -1,17 +1,18 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { Gift, Trash2, Truck, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cartBooks } from '@/actions/shop';
 import { cart, MAX_PER_BOOK, useCart, useMounted } from '@/lib/cart-store';
+import { FLASH_PER_ORDER, flashApplies, unitPrice } from '@/lib/pricing';
 import type { BookCardData } from '@/lib/queries';
 import { money } from '@/lib/text';
 import { Quantity } from './book-bits';
 import { Empty } from './ui';
 
 /** Lấy tên, giá và tồn kho mới nhất cho các sách trong giỏ */
-export function useCartBooks() {
+export function useCartBooks(enabled = true) {
   const items = useCart();
   const mounted = useMounted();
   const [books, setBooks] = useState<BookCardData[] | null>(null);
@@ -19,7 +20,7 @@ export function useCartBooks() {
   const ids = items.map(i => i.id).sort((a, b) => a - b).join(',');
 
   useEffect(() => {
-    if (!mounted || !ids) return;
+    if (!mounted || !ids || !enabled) return;
     let alive = true;
     const wanted = ids.split(',').map(Number);
     cartBooks(wanted).then(found => {
@@ -29,46 +30,61 @@ export function useCartBooks() {
       if (found.length < wanted.length) cart.keep(found.map(b => b.id)); // sách đã ngừng bán
     }).catch(() => alive && setFailed(true));
     return () => { alive = false; };
-  }, [ids, mounted]);
+  }, [ids, mounted, enabled]);
 
-  const lines = items.flatMap(i => { const book = books?.find(b => b.id === i.id); return book ? [{ ...i, book }] : []; });
-  return { items, lines, failed, loading: !mounted || (items.length > 0 && lines.length < items.length && !failed) };
+  const lines = items.flatMap(i => { const book = books?.find(b => b.id === i.id); return book ? [{ ...i, book, price: unitPrice(book, i.quantity) }] : []; });
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  return { items, lines, subtotal, failed, loading: !mounted || (items.length > 0 && lines.length < items.length && !failed) };
 }
 
-export function CartView({ shippingFee, freeShippingFrom }: { shippingFee: number; freeShippingFrom: number }) {
-  const { items, lines, loading, failed } = useCartBooks();
-  if (failed) return <Empty title="Chưa tải được giỏ hàng">Kiểm tra kết nối mạng rồi tải lại trang.</Empty>;
-  if (loading) return <div aria-busy className="h-64 animate-pulse bg-sand"><span className="sr-only">Đang tải giỏ hàng</span></div>;
-  if (!items.length) return <Empty title="Giỏ hàng đang trống"><Link href="/sach" className="btn btn-primary mt-2">Chọn sách</Link></Empty>;
-
-  const subtotal = lines.reduce((sum, l) => sum + l.book.price * l.quantity, 0);
-  const problem = lines.some(l => l.quantity > l.book.stock);
-  const missing = freeShippingFrom - subtotal;
+export function ShippingGoal({ subtotal, fee, from }: { subtotal: number; fee: number; from: number }) {
+  if (from <= 0) return <p className="text-sm text-ink-soft">Phí giao hàng {money(fee)}.</p>;
+  const missing = from - subtotal;
+  const part = Math.min(1, subtotal / from);
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
-      <ul className="border-t border-line">
-        {lines.map(({ id, quantity, book }) => (
-          <li key={id} className="flex gap-4 border-b border-line py-5 sm:gap-6">
-            <Link href={`/sach/${book.slug}`} className="cover h-32 w-[5.4rem] shrink-0" tabIndex={-1} aria-hidden><img src={book.image} alt="" className="size-full object-cover" /></Link>
-            <div className="flex min-w-0 grow flex-col">
-              <Link href={`/sach/${book.slug}`} className="font-semibold hover:text-berry">{book.title}</Link>
-              <p className="text-sm text-cocoa-soft">{book.author}</p>
-              <p className="mt-1 text-sm">{money(book.price)}</p>
-              {quantity > book.stock && <p className="mt-1 text-sm font-semibold text-berry">{book.stock ? `Chỉ còn ${book.stock} cuốn, hãy giảm số lượng.` : 'Đã hết hàng, hãy xóa khỏi giỏ.'}</p>}
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
-                <Quantity value={quantity} max={Math.max(1, Math.min(book.stock, MAX_PER_BOOK))} onChange={v => cart.set(id, v)} label={`Số lượng ${book.title}`} />
-                <button type="button" className="grid size-11 place-items-center rounded-lg text-cocoa-soft hover:bg-sand hover:text-berry" aria-label={`Xóa “${book.title}” khỏi giỏ`} onClick={() => cart.remove(id)}><Trash2 size={19} /></button>
-                <b className="ml-auto text-lg tabular-nums">{money(book.price * quantity)}</b>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <aside className="bg-sand p-6 lg:sticky lg:top-6">
-        <p className="flex justify-between text-lg"><span>Tạm tính</span><b className="tabular-nums" data-testid="tam-tinh">{money(subtotal)}</b></p>
-        <p className="mt-2 text-sm text-cocoa-soft">{freeShippingFrom > 0 && missing > 0 ? `Phí giao hàng ${money(shippingFee)}. Mua thêm ${money(missing)} để được miễn phí.` : 'Đơn hàng được miễn phí giao hàng.'}</p>
+    <div>
+      <p className="flex items-center gap-2 text-sm"><Truck size={18} aria-hidden className={missing > 0 ? 'text-ink-soft' : 'text-leaf'} />{missing > 0 ? <span>Mua thêm <b>{money(missing)}</b> để được miễn phí giao hàng</span> : <b className="text-leaf">Đơn hàng được miễn phí giao hàng</b>}</p>
+      <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className={`h-full rounded-full transition-[width] duration-700 ease-out-soft ${missing > 0 ? 'bg-star' : 'bg-leaf'}`} style={{ width: `${part * 100}%` }} /></div>
+    </div>
+  );
+}
+
+export function CartLine({ line: { id, quantity, book, price }, compact }: { line: ReturnType<typeof useCartBooks>['lines'][number]; compact?: boolean }) {
+  return (
+    <li className="flex gap-4 border-b border-line py-4 sm:gap-5" data-book={id}>
+      <Link href={`/sach/${book.slug}`} className={`cover shrink-0 ${compact ? 'h-24 w-16' : 'h-32 w-[5.4rem]'}`} tabIndex={-1} aria-hidden><img src={book.image} alt="" className="size-full object-cover" /></Link>
+      <div className="flex min-w-0 grow flex-col">
+        <Link href={`/sach/${book.slug}`} className={`font-semibold transition-colors hover:text-ruby ${compact ? 'line-clamp-2 text-sm' : ''}`}>{book.title}</Link>
+        {!compact && <p className="text-sm text-ink-soft">{book.author}</p>}
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">{money(price)}{flashApplies(book.flash, quantity) && <span className="inline-flex items-center gap-1 font-semibold text-ruby"><Zap size={13} aria-hidden />Giá flash sale</span>}</p>
+        {book.flash && !flashApplies(book.flash, quantity) && <p className="mt-1 text-sm text-ink-soft">Mua tối đa {Math.min(FLASH_PER_ORDER, book.flash.left)} cuốn để được giá flash {money(book.flash.price)}.</p>}
+        {quantity > book.stock && <p className="mt-1 text-sm font-semibold text-ruby">{book.stock ? `Chỉ còn ${book.stock} cuốn, hãy giảm số lượng.` : 'Đã hết hàng, hãy xóa khỏi giỏ.'}</p>}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+          <Quantity value={quantity} max={Math.max(1, Math.min(book.stock, MAX_PER_BOOK))} onChange={v => cart.set(id, v)} label={`Số lượng ${book.title}`} />
+          <button type="button" className="btn-icon text-ink-soft hover:bg-mist hover:text-ruby" aria-label={`Xóa “${book.title}” khỏi giỏ`} onClick={() => cart.remove(id)}><Trash2 size={19} /></button>
+          <b className={`ml-auto tabular-nums ${compact ? '' : 'text-lg'}`}>{money(price * quantity)}</b>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function CartView({ shippingFee, freeShippingFrom, giftFee }: { shippingFee: number; freeShippingFrom: number; giftFee: number }) {
+  const { items, lines, subtotal, loading, failed } = useCartBooks();
+  if (failed) return <Empty title="Chưa tải được giỏ hàng">Kiểm tra kết nối mạng rồi tải lại trang.</Empty>;
+  if (loading) return <div aria-busy className="skeleton h-64"><span className="sr-only">Đang tải giỏ hàng</span></div>;
+  if (!items.length) return <Empty title="Giỏ hàng đang trống"><p>Kệ sách còn nhiều cuốn đang chờ bạn.</p><Link href="/sach" className="btn btn-primary mt-5">Chọn sách</Link></Empty>;
+
+  const problem = lines.some(l => l.quantity > l.book.stock);
+  return (
+    <div className="grid items-start gap-10 lg:grid-cols-[1fr_23rem]">
+      <ul className="border-t border-line">{lines.map(line => <CartLine key={line.id} line={line} />)}</ul>
+      <aside className="rounded-3xl bg-mist p-6 lg:sticky lg:top-24">
+        <ShippingGoal subtotal={subtotal} fee={shippingFee} from={freeShippingFrom} />
+        <p className="mt-5 flex items-baseline justify-between text-lg"><span>Tạm tính</span><b className="font-display text-2xl tabular-nums" data-testid="tam-tinh">{money(subtotal)}</b></p>
+        <p className="mt-2 flex items-center gap-2 text-sm text-ink-soft"><Gift size={17} aria-hidden />Gói quà kèm thiệp ở bước sau, {money(giftFee)}</p>
         {problem ? <button className="btn btn-primary mt-5 w-full" disabled>Thanh toán</button> : <Link href="/thanh-toan" className="btn btn-primary mt-5 w-full">Thanh toán</Link>}
-        <Link href="/sach" className="btn mt-2 w-full">Chọn thêm sách</Link>
+        <Link href="/sach" className="btn mt-2 w-full hover:text-ruby">Chọn thêm sách</Link>
       </aside>
     </div>
   );

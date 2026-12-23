@@ -14,8 +14,8 @@ export default async function AdminVouchers() {
     <>
       <h1 className="mb-6 text-3xl">Mã giảm giá</h1>
       <ul className="space-y-2">{vouchers.map(v => (
-        <li key={v.code} className={`border border-line bg-white ${v.active ? '' : 'opacity-60'}`}><details>
-          <summary className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4"><b>{v.code}</b><span className="grow">{v.label}</span><span className="text-sm text-cocoa-soft">Từ {money(v.minOrder)}, đã dùng {v.used}/{v.quota}{v.endsAt && `, hạn ${formatDate(v.endsAt)}`}{!v.active && ', đang tắt'}</span></summary>
+        <li key={v.code} className={`overflow-hidden rounded-2xl border border-line bg-card ${v.active ? '' : 'opacity-60'}`}><details>
+          <summary className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4"><b>{v.code}</b><span className="grow">{v.label}</span><span className="text-sm text-ink-soft">Từ {money(v.minOrder)}, đã dùng {v.used}/{v.quota}{v.endsAt && `, hạn ${formatDate(v.endsAt)}`}{!v.active && ', đang tắt'}</span></summary>
           <div className="border-t border-line p-4"><VoucherForm key={JSON.stringify(v)} voucher={v} categories={categories} /></div>
         </details></li>
       ))}</ul>

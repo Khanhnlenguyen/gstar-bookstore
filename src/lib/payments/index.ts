@@ -5,6 +5,7 @@ import { bankConfig, momoConfig, siteUrl, vnpayConfig } from '../env';
 import { UserError } from '../errors';
 import { PAYMENT_METHOD, type PaymentMethod } from '../order-status';
 import { addEvent, lockOrder } from '../services/orders';
+import { notifyOrder } from '../services/notifications';
 import { createMomoPayment, MOMO_MAX, MOMO_MIN } from './momo';
 import { vnpayPaymentUrl } from './vnpay';
 
@@ -87,5 +88,6 @@ export const settlePayment = (db: DB, provider: 'vnpay' | 'momo', result: Gatewa
   }
   const [paid] = await tx.update(orders).set({ paymentStatus: 'paid', expiresAt: null }).where(eq(orders.id, order.id)).returning();
   await addEvent(tx, order.id, `Đã thanh toán qua ${name}, mã giao dịch ${result.providerTxn}.`);
+  await notifyOrder(tx, paid!, `Nhà sách đã nhận được tiền qua ${name}.`);
   return { outcome: 'paid', order: paid! };
 });
