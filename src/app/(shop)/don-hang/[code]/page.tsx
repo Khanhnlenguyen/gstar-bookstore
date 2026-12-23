@@ -10,7 +10,7 @@ import { PayAgain } from '@/components/pay-again';
 import { Badge } from '@/components/ui';
 import { getDb } from '@/lib/db';
 import { orderEvents, orderItems } from '@/lib/db/schema';
-import { bankConfig } from '@/lib/env';
+import { bankConfig, mailConfig } from '@/lib/env';
 import { findOrder } from '@/lib/find-order';
 import { PAYMENT_METHOD } from '@/lib/order-status';
 import { cancelExpiredOrders } from '@/lib/services/orders';
@@ -36,7 +36,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
   const [title, note] = order.status === 'cancelled' ? ['Đơn hàng đã hủy', order.paymentStatus === 'refund_needed' ? 'Nhà sách sẽ hoàn lại số tiền bạn đã trả.' : 'Sách đã được trả về kho.']
     : waiting ? ['Đơn hàng đang chờ thanh toán', query['ket-qua'] === 'that-bai' ? 'Lần thanh toán vừa rồi chưa thành công. Bạn chưa bị trừ tiền và có thể thử lại.' : query.loi ? 'Chưa kết nối được cổng thanh toán. Đơn hàng vẫn được giữ, bạn hãy thử lại.' : 'Sách được giữ cho bạn đến khi hết hạn thanh toán.']
-      : query.moi || query['ket-qua'] ? ['Cảm ơn bạn đã đặt hàng', `Thông tin đơn hàng được gửi đến ${order.email}.`] : [`Đơn hàng ${order.code}`, ''];
+      : query.moi || query['ket-qua'] ? ['Cảm ơn bạn đã đặt hàng', mailConfig() ? `Thông tin đơn hàng được gửi đến ${order.email}.` : `Hãy lưu mã đơn ${order.code}. Bạn dùng mã này cùng email đã nhập để tra cứu đơn khi cần.`] : [`Đơn hàng ${order.code}`, ''];
 
   return (
     <div className="wrap max-w-5xl pt-10">
