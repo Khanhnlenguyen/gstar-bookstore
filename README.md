@@ -25,7 +25,7 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 [Bảo mật](#bảo-mật) ·
 [Kiểm thử](#kiểm-thử)
 
-<!-- DIA-CHI -->
+### [gstar-bookstore.vercel.app](https://gstar-bookstore.vercel.app)
 
 <img src="docs/screenshots/trang-chu.webp" alt="Trang chủ G-STAR Bookstore" width="100%">
 
