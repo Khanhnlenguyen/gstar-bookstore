@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/* Màu lấy từ logo: ngôi sao vàng, ánh sao hồng mâm xôi, chữ nâu ca cao */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --color-star: #ffdf1b;
+  --color-star-soft: #fff6bf;
+  --color-berry: #bf2259;
+  --color-berry-deep: #951745;
+  --color-berry-soft: #fdeef3;
+  --color-cocoa: #3b2320;
+  --color-cocoa-soft: #75605c;
+  --color-sand: #f7f4f3;
+  --color-line: #e5dcda;
+  --color-leaf: #1c7048;
+  --color-leaf-soft: #e6f4ec;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-cocoa antialiased; }
+  h1, h2, h3 { @apply font-display font-bold tracking-tight text-balance; }
+  a, button, summary, label[for], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-berry); outline-offset: 2px; }
+  ::selection { background: var(--color-star); }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors disabled:opacity-50; }
+  .btn-primary { @apply bg-berry text-white hover:bg-berry-deep; }
+  .btn-dark { @apply bg-cocoa text-white hover:bg-black; }
+  .btn-line { @apply border border-cocoa/30 bg-white hover:border-cocoa; }
+  .btn-small { @apply min-h-9 px-3 text-sm; }
+  .input { @apply min-h-11 w-full rounded-lg border border-cocoa/30 bg-white px-3 text-base placeholder:text-cocoa-soft/80 focus:border-berry focus:outline-2 focus:outline-berry/30 aria-invalid:border-berry; }
+  textarea.input { @apply py-2.5; }
+  .link { @apply font-semibold text-berry underline-offset-4 hover:underline; }
+  .panel { @apply border border-line bg-white p-5 sm:p-6; }
+  /* Gáy sách: vệt sáng tối dọc mép trái để ảnh bìa trông như một cuốn sách thật */
+  .cover { @apply relative block overflow-hidden rounded-r-[5px] rounded-l-[2px] bg-sand shadow-[0_1px_2px_rgb(59_35_32/0.2),0_6px_14px_-6px_rgb(59_35_32/0.35)]; }
+  .cover::after { content: ''; @apply pointer-events-none absolute inset-y-0 left-0 w-[7%]; background: linear-gradient(90deg, rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.28) 45%, rgb(0 0 0 / 0.12) 70%, transparent); }
+  .table-admin { @apply w-full text-left text-sm; }
+  .table-admin th { @apply border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap text-cocoa-soft; }
+  .table-admin td { @apply border-b border-line px-3 py-2.5 align-middle; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

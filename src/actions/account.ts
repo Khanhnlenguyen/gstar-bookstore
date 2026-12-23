@@ -1,0 +1,68 @@
+'use server';
+
+import { and, eq } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { attempt, fields, read, type ActionState } from '@/lib/action';
+import { requireUser, signIn } from '@/lib/auth';
+import { getDb } from '@/lib/db';
+import { addresses, users } from '@/lib/db/schema';
+import { UserError } from '@/lib/errors';
+import { PROVINCES } from '@/lib/provinces';
+import { changePassword } from '@/lib/services/accounts';
+
+export async function profileAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/ho-so');
+    const input = read(z.object({ name: fields.name, phone: z.union([z.literal(''), fields.phone]) }), form);
+    await (await getDb()).update(users).set(input).where(eq(users.id, user.id));
+    revalidatePath('/', 'layout');
+    return 'Đã lưu thông tin.';
+  });
+}
+
+export async function passwordAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/ho-so');
+    const input = read(z.object({ current: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại.').max(128), password: fields.password, confirm: z.string() })
+      .refine(v => v.password === v.confirm, { path: ['confirm'], message: 'Hai mật khẩu chưa giống nhau.' }), form);
+    await changePassword(await getDb(), user, input.current, input.password);
+    await signIn(user.id);
+    return 'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.';
+  });
+}
+
+export async function addressAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/dia-chi');
+    const { id, isDefault, ...input } = read(z.object({
+      id: z.coerce.number().int().optional(), receiver: fields.name, phone: fields.phone, street: fields.line('số nhà, tên đường', 150, 5),
+      ward: fields.line('phường, xã', 80, 2), province: z.enum(PROVINCES, { error: 'Vui lòng chọn tỉnh, thành phố.' }), isDefault: z.string().optional(),
+    }), form);
+    const db = await getDb();
+    await db.transaction(async tx => {
+      const mine = await tx.select().from(addresses).where(eq(addresses.userId, user.id));
+      if (!id && mine.length >= 10) throw new UserError('Mỗi tài khoản lưu được tối đa 10 địa chỉ.');
+      const primary = Boolean(isDefault) || !mine.some(a => a.isDefault && a.id !== id);
+      if (primary) await tx.update(addresses).set({ isDefault: false }).where(eq(addresses.userId, user.id));
+      if (id) await tx.update(addresses).set({ ...input, isDefault: primary }).where(and(eq(addresses.id, id), eq(addresses.userId, user.id)));
+      else await tx.insert(addresses).values({ ...input, isDefault: primary, userId: user.id });
+    });
+    revalidatePath('/tai-khoan/dia-chi');
+    return 'Đã lưu địa chỉ.';
+  });
+}
+
+export async function deleteAddressAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return attempt(async () => {
+    const user = await requireUser('/tai-khoan/dia-chi');
+    const db = await getDb();
+    const [gone] = await db.delete(addresses).where(and(eq(addresses.id, Number(form.get('id')) || 0), eq(addresses.userId, user.id))).returning();
+    if (gone?.isDefault) {
+      const [next] = await db.select().from(addresses).where(eq(addresses.userId, user.id)).limit(1);
+      if (next) await db.update(addresses).set({ isDefault: true }).where(eq(addresses.id, next.id));
+    }
+    revalidatePath('/tai-khoan/dia-chi');
+    return 'Đã xóa địa chỉ.';
+  });
+}

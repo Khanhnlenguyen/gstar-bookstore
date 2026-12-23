@@ -1,0 +1,5 @@
+* text=auto
+*.docx binary
+*.webp binary
+drizzle/** linguist-generated
+src/lib/db/seed-books.json linguist-generated
