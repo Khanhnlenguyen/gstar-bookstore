@@ -8,6 +8,7 @@ import { requireUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { starEvents } from '@/lib/db/schema';
 import { myVouchers } from '@/lib/queries';
+import { PRIZES } from '@/lib/services/game';
 import { checkinState, starBalance, yearlySpend } from '@/lib/services/stars';
 import { formatDate, money } from '@/lib/text';
 import { nextTier, REVIEW_STARS, tierOf, TIERS } from '@/lib/tiers';
@@ -36,6 +37,7 @@ export default async function StarsPage() {
       </section>
 
       <section className="mt-10"><h2 className="text-2xl">Điểm danh mỗi ngày</h2><p className="mt-1 mb-5 text-ink-soft">{checkin.streak ? `Bạn đang có chuỗi ${checkin.streak} ngày. Bỏ một ngày thì chuỗi bắt đầu lại.` : 'Điểm danh liên tiếp 7 ngày, ngày cuối được nhiều sao nhất.'}</p><CheckIn done={checkin.done} position={checkin.position} /></section>
+      <p className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-mist px-5 py-4"><span><b>Đoán sách mỗi ngày</b><span className="block text-sm text-ink-soft">Nhận ra bìa sách sau những ô vuông, thêm đến {PRIZES[0]} sao.</span></span><Link href="/doan-sach" className="btn btn-dark btn-small">Chơi hôm nay</Link></p>
       <section className="mt-12"><h2 className="mb-5 text-2xl">Đổi quà</h2><Rewards balance={balance} /></section>
       {vouchers.length > 0 && <section className="mt-12"><h2 className="mb-5 text-2xl">Mã của tôi</h2><ul className="grid gap-4 xl:grid-cols-2">{vouchers.map(v => <VoucherTicket key={v.code} voucher={v} />)}</ul></section>}
       <section className="mt-12">

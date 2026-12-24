@@ -6,7 +6,8 @@ import {
 } from './db/schema';
 import type { Flash } from './pricing';
 import { fold, slugify } from './text';
-import { bundleHits } from './pricing';
+import { bundleHits, isPreorder } from './pricing';
+import type { WallBook } from '@/components/book-wall';
 
 const rating = sql<number | null>`(select round(avg(r.rating), 1)::float from reviews r where r.book_id = "books"."id" and not r.hidden)`;
 const reviewCount = sql<number>`(select count(*)::int from reviews r where r.book_id = "books"."id" and not r.hidden)`;
@@ -241,6 +242,14 @@ export async function findForMe({ category, length, budget }: FinderAnswers): Pr
   const more: BookCardData[] = await pick(byCategory, byBudget);
   const all = [...exact, ...more.filter(m => !exact.some(e => e.id === m.id))].slice(0, 3);
   return { books: all, relaxed: all.length > exact.length };
+}
+
+/** Sách cho bức tường gáy sách, kèm kích thước thật */
+export async function wallBooks(limit = 160): Promise<WallBook[]> {
+  const db = await getDb();
+  const rows = await db.select({ id: books.id, slug: books.slug, title: books.title, author: books.author, image: books.image, pages: books.pages, dimensions: books.dimensions, category: categories.name, price: priceNow, oldPrice: books.oldPrice, stock: books.stock, releaseAt: books.releaseAt })
+    .from(books).innerJoin(categories, eq(categories.id, books.categoryId)).where(eq(books.active, true)).orderBy(asc(categories.position), asc(categories.id), desc(books.sold), asc(books.id)).limit(limit);
+  return rows.map(({ releaseAt, ...b }) => ({ ...b, price: Number(b.price), preorder: isPreorder(releaseAt) }));
 }
 
 /** Vài ảnh bìa để trang trí */

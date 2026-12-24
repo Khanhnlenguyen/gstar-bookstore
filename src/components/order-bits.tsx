@@ -2,21 +2,10 @@
 
 import { Printer, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useTransition } from 'react';
+import { useTransition } from 'react';
 import { reorderItems } from '@/actions/shop';
 import { cart } from '@/lib/cart-store';
-import { starBurst } from '@/lib/effects';
 import { toast } from '@/lib/toast';
-
-/** Bung sao mừng khi vừa đặt hàng xong. Tải lại trang thì không lặp lại. */
-export function Celebrate({ code }: { code: string }) {
-  useEffect(() => {
-    const key = `gstar-mung-${code}`;
-    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* vẫn bung sao */ }
-    starBurst(window.innerWidth / 2, 220, 40);
-  }, [code]);
-  return null;
-}
 
 export function Reorder({ code, accessKey, small }: { code: string; accessKey?: string; small?: boolean }) {
   const router = useRouter();

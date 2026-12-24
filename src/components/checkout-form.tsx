@@ -9,6 +9,7 @@ import { cart } from '@/lib/cart-store';
 import { starBurst } from '@/lib/effects';
 import type { Address } from '@/lib/db/schema';
 import { PAYMENT_METHOD, type PaymentMethod } from '@/lib/order-status';
+import { smallCover } from '@/lib/cover';
 import { money } from '@/lib/text';
 import { useCartBooks } from './cart-view';
 import { AddressFields } from './address-fields';
@@ -135,7 +136,7 @@ export function CheckoutForm({ user, addresses, methods, giftFee }: Props) {
         <h2 className="text-xl">Đơn hàng</h2>
         <ul className="mt-4 max-h-72 space-y-3 overflow-auto">
           {lines.map(({ id, quantity, book, price }) => (
-            <li key={id} className="flex gap-3 text-sm"><img src={book.image} alt="" className="h-16 w-[2.75rem] shrink-0 rounded-[2px_4px_4px_2px] object-cover shadow" /><span className="grow">{book.title}<span className="block text-ink-soft">{quantity} cuốn</span></span><span className="tabular-nums">{money(price * quantity)}</span></li>
+            <li key={id} className="flex gap-3 text-sm"><img src={smallCover(book.image)} alt="" className="h-16 w-[2.75rem] shrink-0 rounded-[2px_4px_4px_2px] object-cover shadow" /><span className="grow">{book.title}<span className="block text-ink-soft">{quantity} cuốn</span></span><span className="tabular-nums">{money(price * quantity)}</span></li>
           ))}
         </ul>
         <div className="mt-5">

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { requestReturnAction, type OrderState } from '@/actions/shop';
 import type { ActionState } from '@/lib/action';
 import { RETURN_REASON, type ReturnReason } from '@/lib/order-status';
+import { smallCover } from '@/lib/cover';
 import { money } from '@/lib/text';
 import { ActionForm, Field, SelectField, SubmitButton, TextField } from './form';
 import { PhotoField } from './photo-field';
@@ -35,7 +36,7 @@ export function ReturnForm({ code, accessKey, items, shipping, max }: { code: st
             return (
               <li key={i.bookId} className={`flex items-center gap-4 rounded-2xl border p-3 transition-colors ${n ? 'border-emerald bg-emerald/8 dark:border-star dark:bg-star/10' : 'border-line'} ${i.left ? '' : 'opacity-60'}`}>
                 <input type="hidden" name={`sach-${i.bookId}`} value={n} />
-                <img src={i.image} alt="" className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover shadow" />
+                <img src={smallCover(i.image)} alt="" className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover shadow" />
                 <p className="min-w-0 grow"><span className="font-semibold">{i.title}</span><span className="block text-sm text-ink-soft">{i.left ? `Đã mua ${i.quantity} cuốn, hoàn ${money(i.back)} mỗi cuốn` : 'Đã nằm trong một yêu cầu khác'}</span></p>
                 <div className="flex items-center"><button type="button" className="btn-icon hover:bg-mist" disabled={!n} onClick={() => set(n - 1)} aria-label={`Bớt ${i.title}`}><Minus size={18} /></button><span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">{n}</span><button type="button" className="btn-icon hover:bg-mist" disabled={n >= i.left} onClick={() => set(n + 1)} aria-label={`Thêm ${i.title}`}><Plus size={18} /></button></div>
               </li>

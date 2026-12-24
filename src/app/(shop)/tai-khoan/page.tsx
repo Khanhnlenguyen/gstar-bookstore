@@ -7,6 +7,7 @@ import { requireUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { orderItems, orders } from '@/lib/db/schema';
 import { cancelExpiredOrders } from '@/lib/services/orders';
+import { smallCover } from '@/lib/cover';
 import { formatDate, money } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Đơn hàng của tôi' };
@@ -26,7 +27,7 @@ export default async function OrdersPage() {
           <li key={o.id} className="rounded-2xl border border-line bg-card p-4 transition-shadow hover:shadow-lg sm:p-5">
             <div className="flex flex-wrap items-center gap-2"><b>{o.code}</b><span className="text-sm text-ink-soft">{formatDate(o.createdAt)}</span><span className="flex gap-1.5 sm:ml-auto"><Badge status={o.status} /><Badge status={o.paymentStatus} /></span></div>
             <div className="mt-4 flex flex-wrap items-end gap-4">
-              <div className="flex gap-2">{own.slice(0, 5).map(i => <img key={i.bookId} src={i.image} alt={i.title} className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover shadow" />)}</div>
+              <div className="flex gap-2">{own.slice(0, 5).map(i => <img key={i.bookId} src={smallCover(i.image)} alt={i.title} className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover shadow" />)}</div>
               <div className="ml-auto text-right"><p className="text-sm text-ink-soft">{own.reduce((s, i) => s + i.quantity, 0)} cuốn</p><p className="text-lg font-bold text-ruby">{money(o.total)}</p></div>
               <div className="flex gap-2"><Reorder code={o.code} small /><Link href={`/don-hang/${o.code}`} className="btn btn-dark btn-small" aria-label={`Xem đơn ${o.code}`}>Xem đơn</Link></div>
             </div>

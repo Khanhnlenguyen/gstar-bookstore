@@ -8,6 +8,7 @@ import type { Bundle, Supplier } from '@/lib/db/schema';
 import type { ImportRow } from '@/lib/import';
 import { PERMISSION_KEYS, PERMISSIONS } from '@/lib/permissions';
 import { fold, money } from '@/lib/text';
+import { smallCover } from '@/lib/cover';
 import { toast } from '@/lib/toast';
 import { BookPicker } from './book-picker';
 import { ActionForm, Field, SelectField, SubmitButton, TextField } from './form';
@@ -76,7 +77,7 @@ export function ReceiptForm({ options, suppliers, start }: { options: StockOptio
       <section className="panel">
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-64 grow"><label htmlFor="tim-sach-nhap" className="mb-1.5 block text-sm font-semibold">Thêm sách vào phiếu</label><input id="tim-sach-nhap" type="search" className="input" value={q} onChange={e => setQ(e.target.value)} placeholder="Gõ tên sách" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (matches[0]) add(matches[0]); } }} />
-            {matches.length > 0 && <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-2xl border border-line bg-card shadow-2xl">{matches.map(m => <li key={m.id}><button type="button" onClick={() => add(m)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-mist"><img src={m.image} alt="" className="h-10 w-7 rounded-sm object-cover" /><span className="grow">{m.title}</span><span className="text-ink-soft">Còn {m.stock}</span></button></li>)}</ul>}</div>
+            {matches.length > 0 && <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-2xl border border-line bg-card shadow-2xl">{matches.map(m => <li key={m.id}><button type="button" onClick={() => add(m)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-mist"><img src={smallCover(m.image)} alt="" className="h-10 w-7 rounded-sm object-cover" /><span className="grow">{m.title}</span><span className="text-ink-soft">Còn {m.stock}</span></button></li>)}</ul>}</div>
           <input ref={file} type="file" accept=".xlsx,.csv" hidden onChange={e => { const chosen = e.target.files?.[0]; e.target.value = ''; if (chosen) load(chosen); }} />
           <button type="button" className="btn btn-line" disabled={reading} onClick={() => file.current?.click()}>{reading ? <LoaderCircle size={18} aria-hidden className="animate-spin" /> : <FileSpreadsheet size={18} aria-hidden />}Điền từ Excel</button>
           <a href="/api/admin/mau?loai=phieu" download className="btn text-sm hover:text-ruby"><Download size={17} aria-hidden />Tệp mẫu</a>

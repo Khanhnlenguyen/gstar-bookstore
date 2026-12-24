@@ -28,6 +28,8 @@ export const users = pgTable('users', {
   marketing: boolean('marketing').notNull().default(false),
   cartTouchedAt: time('cart_touched_at'),
   cartRemindedAt: time('cart_reminded_at'),
+  /** Số cuốn muốn đọc trong một năm, 0 là chưa đặt */
+  readingGoal: integer('reading_goal').notNull().default(0),
   emailVerifiedAt: time('email_verified_at'),
   createdAt: createdAt(),
 });
@@ -251,7 +253,7 @@ export const starEvents = pgTable('star_events', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   amount: integer('amount').notNull(),
-  kind: text('kind', { enum: ['order', 'checkin', 'review', 'redeem', 'admin'] }).notNull(),
+  kind: text('kind', { enum: ['order', 'checkin', 'review', 'redeem', 'admin', 'game'] }).notNull(),
   note: text('note').notNull(),
   orderId: integer('order_id').references(() => orders.id, { onDelete: 'set null' }),
   /** Ngày điểm danh theo giờ Việt Nam */
@@ -486,6 +488,32 @@ export const bookViews = pgTable('book_views', {
   lastAt: time('last_at').notNull().defaultNow(),
 }, t => [primaryKey({ columns: [t.userId, t.bookId] })]);
 
+/** Tiến độ đọc của thành viên. Sách đã nhận mà chưa có dòng nào ở đây là sách chưa đọc. */
+export const readings = pgTable('readings', {
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  bookId: integer('book_id').notNull().references(() => books.id, { onDelete: 'cascade' }),
+  status: text('status', { enum: ['cho', 'dang-doc', 'xong'] }).notNull(),
+  page: integer('page').notNull().default(0),
+  startedAt: time('started_at'),
+  finishedAt: time('finished_at'),
+  updatedAt: time('updated_at').notNull().defaultNow(),
+}, t => [primaryKey({ columns: [t.userId, t.bookId] }), check('readings_page_ok', sql`${t.page} >= 0`)]);
+
+/** Cuốn sách của trò chơi Đoán sách, mỗi ngày một cuốn */
+export const dailyBooks = pgTable('daily_books', {
+  day: date('day').primaryKey(),
+  bookId: integer('book_id').notNull().references(() => books.id, { onDelete: 'cascade' }),
+});
+
+export const dailyGuesses = pgTable('daily_guesses', {
+  day: date('day').notNull(),
+  /** 'u12' với thành viên, mã ngẫu nhiên trong cookie với khách */
+  player: text('player').notNull(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  guesses: jsonb('guesses').$type<number[]>().notNull().default([]),
+  won: boolean('won').notNull().default(false),
+}, t => [primaryKey({ columns: [t.day, t.player] }), index('daily_guesses_user_idx').on(t.userId)]);
+
 /** Lượt xem trang theo ngày. Không dùng cookie, không lưu địa chỉ mạng. */
 export const pageViews = pgTable('page_views', {
   day: date('day').notNull(),
@@ -576,3 +604,4 @@ export type StockMove = typeof stockMoves.$inferSelect;
 export type Bundle = typeof bundles.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Preview = typeof previews.$inferSelect;
+export type Reading = typeof readings.$inferSelect;

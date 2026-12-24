@@ -58,7 +58,7 @@ export function HeroShelf({ books, children }: { books: HeroBook[]; children: Re
                 transform: `translateX(calc(-50% + ${Math.sign(d) * (far ? 62 + (far - 1) * 46 : 0)}%)) translateZ(${-far * 130 + (far ? 0 : 60)}px) rotateY(${d ? -Math.sign(d) * 38 : -9}deg)`,
                 opacity: far > 3 ? 0 : 1, zIndex: 20 - far, visibility: far > 3 ? 'hidden' : 'visible', filter: far ? `brightness(${1 - far * 0.17})` : 'none', transition: 'transform .8s cubic-bezier(.2,.8,.2,1), opacity .5s, filter .8s',
               };
-              const body = <Book3D image={book.image} title={book.title} depth={34} spineTitle eager={far < 3} />;
+              const body = <Book3D image={book.image} title={book.title} depth={34} spineTitle eager={far ? far < 2 : 'first'} sizes={far ? '7rem' : '15rem'} />;
               return (
                 <div key={book.id} className="absolute top-0 left-1/2 w-[11.3rem] [transform-style:preserve-3d] sm:w-[14.6rem]" style={style} aria-hidden={far > 0}>
                   {far ? <button type="button" tabIndex={-1} className="block w-full [transform-style:preserve-3d]" onClick={() => { setMoved(true); setIndex(i); }} aria-label={`Chọn ${book.title}`}>{body}</button>

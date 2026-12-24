@@ -45,7 +45,7 @@ async function open(): Promise<DB> {
   if (url) return (await connectPostgres(url)).db;
   if (process.env.VERCEL) throw new DatabaseMissingError();
   const fs = await import('node:fs/promises');
-  const dir = path.join(process.cwd(), '.data', 'pglite');
+  const dir = process.env.PGLITE_DIR || path.join(process.cwd(), '.data', 'pglite');
   await fs.mkdir(dir, { recursive: true });
   const local = await connectPglite(dir);
   await local.migrate();

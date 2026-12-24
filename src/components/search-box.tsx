@@ -3,9 +3,13 @@
 import { Clock, Search, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { smallCover } from '@/lib/cover';
 import { money } from '@/lib/text';
 
+import { openPalette } from './palette';
+
+const still = () => () => {};
 type Hit = { slug: string; title: string; author: string; image: string; price: number };
 const HISTORY = 'gstar-da-tim';
 const readHistory = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(HISTORY) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 6) : []; } catch { return []; } };
@@ -19,6 +23,7 @@ export function SearchBox({ ideas = [] }: { ideas?: { label: string; href: strin
   const [history, setHistory] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const mac = useSyncExternalStore(still, () => /Mac|iPhone|iPad/.test(navigator.userAgent), () => false);
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
 
@@ -67,7 +72,7 @@ export function SearchBox({ ideas = [] }: { ideas?: { label: string; href: strin
   const showIdeas = open && !typed && (history.length > 0 || ideas.length > 0);
   return (
     <div ref={box} className="relative w-full">
-      <form role="search" action="/sach" className="flex" onSubmit={event => { event.preventDefault(); const hit = hits[active]; if (showHits && hit) { setOpen(false); router.push(`/sach/${hit.slug}`); } else search(text); }}>
+      <form role="search" action="/sach" className="relative flex" onSubmit={event => { event.preventDefault(); const hit = hits[active]; if (showHits && hit) { setOpen(false); router.push(`/sach/${hit.slug}`); } else search(text); }}>
         <input
           ref={field} type="search" name="q" value={text} autoComplete="off" placeholder="Tìm tên sách hoặc tác giả" aria-label="Tìm sách"
           role="combobox" aria-expanded={showHits} aria-controls="goi-y" aria-activedescendant={active >= 0 ? `goi-y-${active}` : undefined}
@@ -80,6 +85,7 @@ export function SearchBox({ ideas = [] }: { ideas?: { label: string; href: strin
             setActive(i => (i + (event.key === 'ArrowDown' ? 1 : -1) + hits.length + (i < 0 && event.key === 'ArrowUp' ? 1 : 0)) % hits.length);
           }}
         />
+        {!text && <button type="button" onClick={openPalette} aria-label="Mở bảng lệnh nhanh" title="Bảng lệnh nhanh" className="absolute inset-y-2.5 right-17 hidden items-center rounded-lg border border-line px-2 font-sans text-xs font-medium text-ink-soft hover:border-ink-soft hover:text-ink xl:flex">{mac ? '⌘ K' : 'Ctrl K'}</button>}
         <button type="submit" className="btn btn-star min-h-12 rounded-l-none px-5 shadow-none" aria-label="Tìm kiếm"><Search size={20} /></button>
       </form>
       {showHits && (
@@ -87,7 +93,7 @@ export function SearchBox({ ideas = [] }: { ideas?: { label: string; href: strin
           {hits.map((hit, i) => (
             <li key={hit.slug} id={`goi-y-${i}`} role="option" aria-selected={i === active}>
               <Link href={`/sach/${hit.slug}`} tabIndex={-1} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-mist ${i === active ? 'bg-mist' : ''}`}>
-                <img src={hit.image} alt="" width={40} height={60} className="h-[60px] w-10 rounded-[2px_4px_4px_2px] object-cover shadow" />
+                <img src={smallCover(hit.image)} alt="" width={40} height={60} className="h-[60px] w-10 rounded-[2px_4px_4px_2px] object-cover shadow" />
                 <span className="min-w-0 grow"><span className="block truncate font-semibold">{hit.title}</span><span className="block truncate text-sm text-ink-soft">{hit.author}</span></span>
                 <span className="text-sm font-semibold text-ruby">{money(hit.price)}</span>
               </Link>

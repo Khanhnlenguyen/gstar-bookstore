@@ -58,7 +58,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
             <SortSelect value={sort} options={(Object.keys(SORTS) as SortKey[]).map(k => ({ label: SORTS[k][0], value: k, href: href({ 'sap-xep': k === 'moi' ? undefined : k }) }))} />
           </div>
           <details className="mb-6 rounded-2xl border border-line lg:hidden"><summary className="px-4 py-3 font-semibold">Lọc sách</summary><div className="px-4 pb-4">{filters}</div></details>
-          {result.items.length ? <div key={JSON.stringify([current, result.page])} className="animate-hien-len"><BookGrid books={result.items} saved={saved} /></div> : <Empty title="Không tìm thấy sách phù hợp">Thử từ khóa ngắn hơn, hoặc <Link href="/sach" className="link">xem tất cả sách</Link>.</Empty>}
+          {result.items.length ? <div key={JSON.stringify([current, result.page])} className="animate-hien-len"><h2 className="sr-only">Danh sách sách</h2><BookGrid books={result.items} saved={saved} /></div> : <Empty title="Không tìm thấy sách phù hợp">Thử từ khóa ngắn hơn, hoặc <Link href="/sach" className="link">xem tất cả sách</Link>.</Empty>}
           <Pager page={result.page} pages={result.pages} href={p => href({ trang: p > 1 ? String(p) : undefined })} />
         </div>
       </div>

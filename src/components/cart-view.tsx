@@ -8,6 +8,7 @@ import { cart, MAX_PER_BOOK, useCart, useMounted } from '@/lib/cart-store';
 import { bundleHits, FLASH_PER_ORDER, flashApplies, isPreorder, unitPrice } from '@/lib/pricing';
 import type { BookCardData, BundleView } from '@/lib/queries';
 import { formatDate, money } from '@/lib/text';
+import { smallCover } from '@/lib/cover';
 import { starBurst } from '@/lib/effects';
 import { Quantity } from './book-bits';
 import { Empty } from './ui';
@@ -64,7 +65,7 @@ export function ShippingGoal({ subtotal, fee, from }: { subtotal: number; fee: n
 export function CartLine({ line: { id, quantity, book, price }, compact }: { line: ReturnType<typeof useCartBooks>['lines'][number]; compact?: boolean }) {
   return (
     <li className="flex gap-4 border-b border-line py-4 sm:gap-5" data-book={id}>
-      <Link href={`/sach/${book.slug}`} className={`cover shrink-0 ${compact ? 'h-24 w-16' : 'h-32 w-[5.4rem]'}`} tabIndex={-1} aria-hidden><img src={book.image} alt="" className="size-full object-cover" /></Link>
+      <Link href={`/sach/${book.slug}`} className={`cover shrink-0 ${compact ? 'h-24 w-16' : 'h-32 w-[5.4rem]'}`} tabIndex={-1} aria-hidden><img src={smallCover(book.image)} alt="" className="size-full object-cover" /></Link>
       <div className="flex min-w-0 grow flex-col">
         <Link href={`/sach/${book.slug}`} className={`font-semibold transition-colors hover:text-ruby ${compact ? 'line-clamp-2 text-sm' : ''}`}>{book.title}</Link>
         {!compact && <p className="text-sm text-ink-soft">{book.author}</p>}
@@ -93,7 +94,7 @@ export function AlmostBundle({ almost }: { almost: Cart['almost'] }) {
   const { bundle, missing } = almost;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-dashed border-emerald/50 bg-card p-3 dark:border-star/50">
-      <span className="flex shrink-0 -space-x-5">{missing.map(b => <img key={b.id} src={b.image} alt="" className="h-16 w-11 rounded-[2px_4px_4px_2px] object-cover shadow-md" />)}</span>
+      <span className="flex shrink-0 -space-x-5">{missing.map(b => <img key={b.id} src={smallCover(b.image)} alt="" className="h-16 w-11 rounded-[2px_4px_4px_2px] object-cover shadow-md" />)}</span>
       <p className="min-w-0 grow text-sm">Thêm {missing.map(b => `“${b.title}”`).join(' và ')} để đủ <Link href="/combo" className="link">{bundle.name}</Link>, tiết kiệm {money(bundle.saving)}</p>
       <button type="button" className="btn-icon bg-star text-night hover:bg-[#ffe45c]" aria-label={`Thêm cho đủ ${bundle.name}`} onClick={e => { const box = e.currentTarget.getBoundingClientRect(); missing.forEach(b => cart.add(b.id, 1, b.stock)); starBurst(box.left + 22, box.top, 18); }}><Plus size={20} /></button>
     </div>

@@ -13,11 +13,14 @@ import { BookViewer } from '@/components/book-viewer';
 import { Countdown } from '@/components/countdown';
 import { ReviewList, ShareButton, StockAlert, Together } from '@/components/detail-bits';
 import { RecentBooks } from '@/components/recent';
+import { ShelfButton } from '@/components/shelf-button';
 import { ReviewForm } from '@/components/review-form';
 import { getUser } from '@/lib/auth';
 import { mailConfig, siteUrl } from '@/lib/env';
 import { FLASH_PER_ORDER, isPreorder, unitPrice } from '@/lib/pricing';
 import { authorsOf, bookQuestions, bookReviews, boughtTogether, canReview, getBook, getBundles, previewOf, relatedBooks, wishlistIds } from '@/lib/queries';
+import { getDb } from '@/lib/db';
+import { shelfOf } from '@/lib/services/reading';
 import { getSettings } from '@/lib/settings';
 import { formatDate, money } from '@/lib/text';
 import { REVIEW_STARS } from '@/lib/tiers';
@@ -29,7 +32,7 @@ const load = cache(async (props: Props) => (await getBook(decodeURIComponent((aw
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { book } = await load(props);
   const description = book.description.replace(/\s+/g, ' ').slice(0, 155);
-  return { title: `${book.title} - ${book.author}`, description, alternates: { canonical: `/sach/${book.slug}` }, openGraph: { title: book.title, description, images: [book.image] } };
+  return { title: `${book.title} - ${book.author}`, description, alternates: { canonical: `/sach/${book.slug}` }, openGraph: { title: book.title, description } };
 }
 
 /** Ước tính 1,4 phút cho một trang chữ, 0,35 phút cho một trang truyện tranh */
@@ -41,8 +44,8 @@ function readingTime(pages: number, comic: boolean): string {
 export default async function BookPage(props: Props) {
   const { book, category, rating, reviewCount, flash } = await load(props);
   const user = await getUser();
-  const [reviews, related, together, saved, allowed, settings, pages, questions, bundles] = await Promise.all([
-    bookReviews(book.id, user?.id), relatedBooks(book.id, book.categoryId, book.author), boughtTogether(book.id, book.categoryId), user ? wishlistIds(user.id) : [] as number[],
+  const [onShelf, reviews, related, together, saved, allowed, settings, pages, questions, bundles] = await Promise.all([
+    user ? getDb().then(db => shelfOf(db, user.id)).then(list => list.some(b => b.id === book.id)) : false, bookReviews(book.id, user?.id), relatedBooks(book.id, book.categoryId, book.author), boughtTogether(book.id, book.categoryId), user ? wishlistIds(user.id) : [] as number[],
     user ? canReview(user.id, book.id) : false, getSettings(), previewOf(book.id), bookQuestions(book.id), getBundles(),
   ]);
   const mine = bundles.filter(b => b.books.some(x => x.id === book.id));
@@ -89,7 +92,7 @@ export default async function BookPage(props: Props) {
               {flash && <p className="mt-1 text-sm text-ink-soft">Giá flash sale áp dụng cho tối đa {Math.min(FLASH_PER_ORDER, flash.left)} cuốn mỗi đơn.</p>}
               <p className={`mt-4 text-sm font-semibold ${book.stock ? 'text-leaf' : 'text-ruby'}`}>{preorder && book.stock ? 'Nhận đặt trước, giao ngay khi sách phát hành' : book.stock > 10 ? 'Còn hàng' : book.stock ? `Chỉ còn ${book.stock} cuốn` : 'Hết hàng'}</p>
               <div className="mt-4">{book.stock ? <BuyBox id={book.id} stock={book.stock} preorder={preorder} /> : <StockAlert bookId={book.id} email={user?.email} canMail={Boolean(mailConfig())} />}</div>
-              <div className="mt-3 flex flex-wrap gap-3">{pages.length > 0 && <PreviewReader pages={pages.map(({ text, image }) => ({ text, image }))} title={book.title} author={book.author} cover={book.image}>{book.stock > 0 && <BuyBox id={book.id} stock={book.stock} preorder={preorder} />}</PreviewReader>}<WishButton id={book.id} saved={saved.includes(book.id)} title={book.title} wide /><ShareButton title={book.title} /></div>
+              <div className="mt-3 flex flex-wrap gap-3">{pages.length > 0 && <PreviewReader pages={pages.map(({ text, image }) => ({ text, image }))} title={book.title} author={book.author} cover={book.image}>{book.stock > 0 && <BuyBox id={book.id} stock={book.stock} preorder={preorder} />}</PreviewReader>}<WishButton id={book.id} saved={saved.includes(book.id)} title={book.title} wide />{user && <ShelfButton key={String(onShelf)} id={book.id} on={onShelf} />}<ShareButton title={book.title} /></div>
               <ul className="mt-7 grid gap-x-6 gap-y-3 border-y border-line py-5 text-[0.95rem] sm:grid-cols-2">
                 <Perk icon={Truck}>{settings.freeShippingFrom ? `Miễn phí giao cho đơn từ ${money(settings.freeShippingFrom)}` : `Phí giao ${money(settings.shippingFee)}`}</Perk>
                 <Perk icon={Star}>Nhận {Math.floor(now / 1000)} sao khi giao xong</Perk>

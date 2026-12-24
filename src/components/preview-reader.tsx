@@ -3,6 +3,8 @@
 import { ArrowLeft, ArrowRight, BookOpenText, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
+import { pageSound } from '@/lib/sound';
+
 export type PreviewPage = { text: string; image: string };
 type Props = { pages: PreviewPage[]; title: string; author: string; cover: string; children?: ReactNode };
 
@@ -53,7 +55,7 @@ function Reader({ pages, title, author, cover, children, close }: Props & { clos
   // Mỗi tờ giấy có hai mặt khi xem hai trang, một mặt khi xem trên điện thoại
   const leaves = wide ? Array.from({ length: Math.ceil(faces.length / 2) }, (_, i) => [faces[i * 2], faces[i * 2 + 1]]) : faces.map(f => [f, null]);
   const last = leaves.length - 1;
-  const go = useCallback((step: number) => setAt(i => Math.max(0, Math.min(last, i + step))), [last]);
+  const go = useCallback((step: number) => { pageSound(); setAt(i => Math.max(0, Math.min(last, i + step))); }, [last]);
   useEffect(() => {
     const press = (e: KeyboardEvent) => { if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1); if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1); };
     window.addEventListener('keydown', press);

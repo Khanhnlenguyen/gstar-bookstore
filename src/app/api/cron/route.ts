@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db';
 import { rateLimits, sessions, tokens } from '@/lib/db/schema';
 import { sendOrderMail } from '@/lib/mail';
 import { remindCarts } from '@/lib/remind';
+import { forgetOldGuesses } from '@/lib/services/game';
 import { forgetOldTracks } from '@/lib/services/insight';
 import { cancelExpiredOrders } from '@/lib/services/orders';
 import { forgetOldQuotes } from '@/lib/services/shipping';
@@ -21,6 +22,7 @@ export async function GET(request: Request) {
   await db.delete(rateLimits).where(lt(rateLimits.resetAt, now));
   await forgetOldQuotes(db);
   await forgetOldTracks(db);
+  await forgetOldGuesses(db);
   const reminded = await remindCarts(db);
   return Response.json({ cancelled: cancelled.length, reminded });
 }

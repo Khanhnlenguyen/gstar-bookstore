@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/be-vietnam-pro/700.css';
-import '@fontsource-variable/literata/opsz.css';
+import './fonts.css';
 import './globals.css';
 import { Toaster } from '@/components/toaster';
+import { AppSetup } from '@/components/pwa';
 import { ErrorCatcher } from '@/components/track';
 import { siteUrl } from '@/lib/env';
 
@@ -14,6 +11,8 @@ export const metadata: Metadata = {
   title: { default: 'G-STAR Bookstore - Nhà sách trực tuyến', template: '%s | G-STAR Bookstore' },
   description: 'Mua sách văn học Việt Nam, văn học nước ngoài, manga và comic trực tuyến. Flash sale, tích sao đổi quà, gói quà tặng.',
   openGraph: { type: 'website', locale: 'vi_VN', siteName: 'G-STAR Bookstore' },
+  twitter: { card: 'summary_large_image' },
+  appleWebApp: { title: 'G-STAR', statusBarStyle: 'black-translucent' },
 };
 export const viewport: Viewport = { themeColor: '#062b27' };
 
@@ -28,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster />
         <ErrorCatcher />
+        <AppSetup />
       </body>
     </html>
   );

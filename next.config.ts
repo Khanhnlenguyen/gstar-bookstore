@@ -20,6 +20,8 @@ const config: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'nodemailer'],
   // PGlite chỉ dùng khi chạy trên máy cá nhân, không cần đưa lên Vercel
   outputFileTracingExcludes: process.env.VERCEL ? { '/*': ['node_modules/@electric-sql/**'] } : {},
+  // Hai chỗ này đọc ảnh bìa và phông chữ từ ổ đĩa lúc chạy, nên phải đóng gói kèm
+  outputFileTracingIncludes: { '/api/doan-sach': ['./public/sach/**'], '/sach/[slug]/opengraph-image': ['./public/sach/**', './public/star.png', './node_modules/@fontsource/be-vietnam-pro/files/*-{latin,vietnamese}-{500,700}-normal.woff'] },
   experimental: { serverActions: { bodySizeLimit: '3mb' } },
   async headers() {
     return [
@@ -32,6 +34,7 @@ const config: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       { source: '/sach/:file*.webp', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },

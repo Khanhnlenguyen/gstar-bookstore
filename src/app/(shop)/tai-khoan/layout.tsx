@@ -14,7 +14,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
   const user = await requireUser('/tai-khoan');
   const [unread, stars] = await Promise.all([unreadCount(user.id), getDb().then(db => starBalance(db, user.id))]);
   const links: [string, string, string?][] = [
-    ['/tai-khoan', 'Đơn hàng'], ['/tai-khoan/sao-thuong', 'Sao thưởng', stars.toLocaleString('vi-VN')], ['/tai-khoan/thong-bao', 'Thông báo', unread ? String(unread) : undefined],
+    ['/tai-khoan', 'Đơn hàng'], ['/tai-khoan/ke-sach', 'Kệ sách của tôi'], ['/tai-khoan/nam-doc-sach', 'Năm đọc sách'], ['/tai-khoan/sao-thuong', 'Sao thưởng', stars.toLocaleString('vi-VN')], ['/tai-khoan/thong-bao', 'Thông báo', unread ? String(unread) : undefined],
     ['/tai-khoan/yeu-thich', 'Sách yêu thích'], ['/tai-khoan/dia-chi', 'Địa chỉ'], ['/tai-khoan/ho-so', 'Hồ sơ và mật khẩu'], ['/tai-khoan/bao-mat', 'Xác thực hai lớp'],
   ];
   const item = 'flex items-center justify-between gap-3 rounded-full px-4 py-2.5 font-medium whitespace-nowrap transition-colors hover:bg-mist aria-[current]:bg-night aria-[current]:text-white dark:aria-[current]:bg-star dark:aria-[current]:text-night';

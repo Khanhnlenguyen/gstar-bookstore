@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { askAssistant } from '@/actions/shop';
 import type { ChatReply } from '@/lib/assistant';
+import { smallCover } from '@/lib/cover';
 import { isPreorder } from '@/lib/pricing';
 import { AddButton } from './book-bits';
 import { Price } from './book-card';
@@ -35,6 +36,7 @@ export function Assistant({ smart }: { smart: boolean }) {
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const corner = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Lời mời chỉ hiện một lần cho mỗi khách
@@ -48,6 +50,13 @@ export function Assistant({ smart }: { smart: boolean }) {
     }, 0);
     return () => { clearTimeout(load); clearTimeout(timer); };
   }, []);
+  useEffect(() => {
+    // Màn hình đầu của trang chủ trên điện thoại vừa đủ chỗ cho hai nút chính, Sao Nhỏ ló ra khi khách bắt đầu cuộn
+    const check = () => { if (corner.current) corner.current.dataset.on = String(path !== '/' || window.scrollY > 160); };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, [path, open]);
   useEffect(() => { if (hint) { const timer = setTimeout(() => setHint(false), 9000); return () => clearTimeout(timer); } }, [hint]);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }); }, [turns, busy, open]);
   useEffect(() => { if (open && window.matchMedia('(pointer: fine)').matches) input.current?.focus(); }, [open]);
@@ -68,9 +77,9 @@ export function Assistant({ smart }: { smart: boolean }) {
   return (
     <div className="no-print">
       {!open && (
-        <div className="fixed right-4 bottom-20 z-30 flex items-center gap-3 md:bottom-6">
+        <div ref={corner} data-on={path !== '/'} className="fixed right-4 bottom-20 z-30 flex items-center gap-3 transition duration-300 max-md:data-[on=false]:invisible max-md:data-[on=false]:translate-y-6 max-md:data-[on=false]:opacity-0 md:bottom-6">
           {hint && <p className="animate-hien-len rounded-3xl rounded-br-md bg-card px-4 py-3 text-sm font-medium shadow-2xl ring-1 ring-line">Cần tìm sách? Hỏi mình nhé!</p>}
-          <button ref={opener} type="button" onClick={() => { setOpen(true); setHint(false); }} aria-label="Hỏi trợ lý sách Sao Nhỏ" className="group grid size-16 place-items-center rounded-full bg-night shadow-xl ring-2 ring-star transition-transform duration-300 hover:scale-110"><Mascot className="size-12 transition-transform duration-500 group-hover:rotate-[18deg]" /></button>
+          <button ref={opener} type="button" onClick={() => { setOpen(true); setHint(false); }} aria-label="Hỏi trợ lý sách Sao Nhỏ" className="group grid size-14 place-items-center rounded-full bg-night md:size-16 shadow-xl ring-2 ring-star transition-transform duration-300 hover:scale-110"><Mascot className="size-10 transition-transform duration-500 md:size-12 group-hover:rotate-[18deg]" /></button>
         </div>
       )}
       {open && (
@@ -84,7 +93,7 @@ export function Assistant({ smart }: { smart: boolean }) {
               <div key={i} className={`animate-hien-len flex flex-col gap-2.5 ${t.role === 'user' ? 'items-end' : 'items-start'}`}>
                 <p className={`max-w-[88%] rounded-3xl px-4 py-2.5 text-[0.95rem] leading-relaxed break-words whitespace-pre-line ${t.role === 'user' ? 'rounded-br-md bg-emerald text-white' : 'rounded-bl-md bg-mist'}`}>{t.text}</p>
                 {t.books?.map(b => (
-                  <article key={b.id} data-book={b.id} className="flex w-full gap-3 rounded-2xl border border-line bg-card p-3"><Link href={`/sach/${b.slug}`} onClick={() => { if (window.innerWidth < 640) setOpen(false); }} className="cover h-24 w-16 shrink-0" tabIndex={-1} aria-hidden><img src={b.image} alt="" className="size-full object-cover" /></Link>
+                  <article key={b.id} data-book={b.id} className="flex w-full gap-3 rounded-2xl border border-line bg-card p-3"><Link href={`/sach/${b.slug}`} onClick={() => { if (window.innerWidth < 640) setOpen(false); }} className="cover h-24 w-16 shrink-0" tabIndex={-1} aria-hidden><img src={smallCover(b.image)} alt="" className="size-full object-cover" /></Link>
                     <div className="min-w-0 grow"><h3 className="line-clamp-2 font-sans text-sm leading-snug font-semibold tracking-normal"><Link href={`/sach/${b.slug}`} className="hover:text-ruby">{b.title}</Link></h3><p className="truncate text-xs text-ink-soft">{b.author}</p><Price book={b} /><AddButton id={b.id} stock={b.stock} title={b.title} preorder={isPreorder(b.releaseAt)} className="mt-1.5" /></div></article>
                 ))}
                 {Boolean(t.links?.length) && <p className="flex flex-wrap gap-2">{t.links!.map(l => <Link key={l.href} href={l.href} onClick={() => { if (window.innerWidth < 640) setOpen(false); }} className="btn btn-small btn-line">{l.label}</Link>)}</p>}

@@ -31,3 +31,5 @@ jobs:
         run: npm test
       - name: Đóng gói website
         run: npm run build
+      - name: Kiểm thử trên trình duyệt Chrome
+        run: npm run test:trinh-duyet

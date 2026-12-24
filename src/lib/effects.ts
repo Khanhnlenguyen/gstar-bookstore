@@ -1,6 +1,13 @@
 /** Các hiệu ứng nhỏ chạy bằng Web Animations, tự tắt khi người dùng chọn giảm chuyển động */
 export const calm = () => typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Để phần trang trí chạy sau khi trang đã hiện xong và trình duyệt rảnh tay */
+export function whenIdle(work: () => void): () => void {
+  if (!('requestIdleCallback' in window)) { const timer = setTimeout(work, 1200); return () => clearTimeout(timer); }
+  const id = window.requestIdleCallback(work, { timeout: 2500 });
+  return () => window.cancelIdleCallback(id);
+}
+
 /** Bìa sách bay theo đường cong vào biểu tượng giỏ hàng */
 export function flyToCart(from: Element | null | undefined) {
   const target = document.getElementById('nut-gio');

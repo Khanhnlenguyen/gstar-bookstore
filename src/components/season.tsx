@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { calm } from '@/lib/effects';
+import { calm, whenIdle } from '@/lib/effects';
 import type { Season } from '@/lib/season';
 
 /** Tuyết rơi dịp Giáng sinh, cánh hoa đào và hoa mai dịp Tết. Chỉ rơi ở đầu trang chủ, dừng khi cuộn qua. */
@@ -19,12 +19,12 @@ export function SeasonFall({ season }: { season: Exclude<Season, null> }) {
       canvas.width = width * ratio; canvas.height = height * ratio;
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
-    resize();
     const snow = season === 'noel';
-    const count = Math.round(Math.min(90, width / (snow ? 14 : 26)));
-    const bits = Array.from({ length: count }, (_, i) => ({ x: Math.random(), y: Math.random(), near: 0.35 + Math.random() * 0.65, phase: Math.random() * 6.3, turn: Math.random() * 6.3, pink: i % 3 > 0 }));
+    let bits: { x: number; y: number; near: number; phase: number; turn: number; pink: boolean }[] = [];
+    const scatter = () => Array.from({ length: Math.round(Math.min(90, width / (snow ? 14 : 26))) }, (_, i) => ({ x: Math.random(), y: Math.random(), near: 0.35 + Math.random() * 0.65, phase: Math.random() * 6.3, turn: Math.random() * 6.3, pink: i % 3 > 0 }));
     const draw = (time: number) => {
       frame = visible ? requestAnimationFrame(draw) : 0;
+      if (width < 640 && time - last < 30) return;
       const step = Math.min(50, time - last) / 1000;
       last = time;
       pen.clearRect(0, 0, width, height);
@@ -46,9 +46,9 @@ export function SeasonFall({ season }: { season: Exclude<Season, null> }) {
       pen.globalAlpha = 1;
     };
     const watch = new IntersectionObserver(([entry]) => { visible = Boolean(entry?.isIntersecting); if (visible && !frame) { last = performance.now(); frame = requestAnimationFrame(draw); } });
-    watch.observe(canvas);
+    const cancel = whenIdle(() => { resize(); bits = scatter(); watch.observe(canvas); });
     window.addEventListener('resize', resize);
-    return () => { visible = false; cancelAnimationFrame(frame); watch.disconnect(); window.removeEventListener('resize', resize); };
+    return () => { visible = false; cancelAnimationFrame(frame); watch.disconnect(); cancel(); window.removeEventListener('resize', resize); };
   }, [season]);
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-10 size-full" />;
 }

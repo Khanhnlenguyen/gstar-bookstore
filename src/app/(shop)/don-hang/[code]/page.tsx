@@ -6,7 +6,8 @@ import { notFound } from 'next/navigation';
 import { cancelOrderAction, withdrawReturnAction } from '@/actions/shop';
 import { CopyCode } from '@/components/copy-code';
 import { ActionForm, SubmitButton } from '@/components/form';
-import { Celebrate, PrintButton, Reorder } from '@/components/order-bits';
+import { PackingBox } from '@/components/packing-box';
+import { PrintButton, Reorder } from '@/components/order-bits';
 import { PayAgain } from '@/components/pay-again';
 import { TruckRoad } from '@/components/tracking';
 import { WaitMoney } from '@/components/wait-money';
@@ -20,6 +21,7 @@ import { cancelExpiredOrders } from '@/lib/services/orders';
 import { returnDeadline, returnsOf, type ReturnView } from '@/lib/services/returns';
 import { shipmentOf } from '@/lib/services/shipping';
 import { GHN_PROGRESS } from '@/lib/shipping/ghn';
+import { smallCover } from '@/lib/cover';
 import { formatDate, formatDateTime, money } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Đơn hàng', robots: { index: false }, referrer: 'no-referrer' };
@@ -49,7 +51,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
   return (
     <div className="wrap max-w-5xl pt-10">
-      {query.moi && order.status !== 'cancelled' && <Celebrate code={order.code} />}
+      {query.moi && order.status !== 'cancelled' && <PackingBox code={order.code} covers={items.map(i => i.image)} gift={order.giftWrap} />}
       <h1 className="text-4xl sm:text-5xl">{title}</h1>
       {note && <p className="mt-2 text-lg text-ink-soft">{note}</p>}
       <p className="mt-4 flex flex-wrap items-center gap-2"><span>Mã đơn <b data-testid="ma-don">{order.code}</b></span><Badge status={order.status} /><Badge status={order.paymentStatus} /></p>
@@ -86,7 +88,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <section>
           <h2 className="text-xl">Sách đã đặt</h2>
           <ul className="mt-3 border-t border-line">{items.map(i => (
-            <li key={i.bookId} className="flex gap-4 border-b border-line py-4"><img src={i.image} alt="" className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover" /><div className="grow"><Link href={`/sach/${i.slug}`} className="font-semibold hover:text-ruby">{i.title}</Link><p className="text-sm text-ink-soft">{i.quantity} x {money(i.price)}</p></div><span className="tabular-nums">{money(i.price * i.quantity)}</span></li>
+            <li key={i.bookId} className="flex gap-4 border-b border-line py-4"><img src={smallCover(i.image)} alt="" className="h-20 w-[3.4rem] rounded-[2px_4px_4px_2px] object-cover" /><div className="grow"><Link href={`/sach/${i.slug}`} className="font-semibold hover:text-ruby">{i.title}</Link><p className="text-sm text-ink-soft">{i.quantity} x {money(i.price)}</p></div><span className="tabular-nums">{money(i.price * i.quantity)}</span></li>
           ))}</ul>
           <dl className="mt-4 ml-auto max-w-xs space-y-1.5 tabular-nums">
             <Sum k="Tạm tính" v={money(order.subtotal)} />{order.bundleDiscount > 0 && <Sum k={`Combo ${order.bundleNote}`} v={`-${money(order.bundleDiscount)}`} />}<Sum k="Phí giao hàng" v={order.shipping ? money(order.shipping) : 'Miễn phí'} />
@@ -131,7 +133,7 @@ function Returns({ requests, code, accessKey }: { requests: ReturnView[]; code: 
             <p className="flex flex-wrap items-center justify-between gap-2"><b>{r.kind === 'refund' ? 'Trả sách, hoàn tiền' : 'Đổi sách'}</b><span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${r.status === 'done' ? 'bg-leaf-soft text-leaf' : at < 0 ? 'bg-mist text-ink-soft' : 'bg-star-soft'}`}>{RETURN_STATUS[r.status]}</span></p>
             <p className="mt-1 text-sm text-ink-soft">{r.code}, gửi {formatDateTime(r.createdAt)}. {RETURN_REASON[r.reason]}.</p>
             {at >= 0 && <div aria-hidden className="mt-4 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1.5 grow rounded-full transition-colors duration-700 ${i <= at ? 'bg-star' : 'bg-line'}`} />)}</div>}
-            <ul className="mt-4 space-y-1.5">{r.items.map(i => <li key={i.bookId} className="flex items-center gap-3 text-sm"><img src={i.image} alt="" className="h-12 w-8 rounded-sm object-cover" />{i.title} x {i.quantity}</li>)}</ul>
+            <ul className="mt-4 space-y-1.5">{r.items.map(i => <li key={i.bookId} className="flex items-center gap-3 text-sm"><img src={smallCover(i.image)} alt="" className="h-12 w-8 rounded-sm object-cover" />{i.title} x {i.quantity}</li>)}</ul>
             <p className="mt-3 text-sm whitespace-pre-line">{r.detail}</p>
             {r.pictures.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{r.pictures.map((id, i) => { const src = `/api/anh-doi-tra/${id}${accessKey ? `?key=${encodeURIComponent(accessKey)}` : ''}`; return <a key={id} href={src} target="_blank" rel="noreferrer"><img src={src} alt={`Ảnh ${i + 1} khách gửi`} loading="lazy" className="size-20 rounded-xl object-cover" /></a>; })}</div>}
             {r.kind === 'refund' && r.status !== 'rejected' && r.status !== 'cancelled' && <p className="mt-3 text-sm font-semibold">{r.status === 'done' ? 'Đã hoàn' : 'Dự kiến hoàn'} {money(r.refundAmount)}</p>}

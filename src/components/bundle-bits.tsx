@@ -8,6 +8,7 @@ import { flyToCart, starBurst } from '@/lib/effects';
 import type { BundleView } from '@/lib/queries';
 import { money } from '@/lib/text';
 import { toast } from '@/lib/toast';
+import { smallCover } from '@/lib/cover';
 import { toneOf } from '@/lib/tone';
 
 /** Hộp sách trọn bộ: các cuốn đứng trong hộp, rê chuột thì nhô lên */
@@ -19,7 +20,7 @@ export function BoxSet({ bundle }: { bundle: BundleView }) {
   const tone = toneOf(shown[0]!.image);
   return (
     <div className="box-set" aria-hidden>
-      {shown.map((b, i) => <img key={b.id} src={b.image} alt="" loading="lazy" width={560} height={840} className="box-book rounded-[2px_4px_0_0] shadow-lg" style={{ width: `${width}%`, left: `${start + i * step}%`, zIndex: i, '--i': i, '--mid': (shown.length - 1) / 2 } as CSSProperties} />)}
+      {shown.map((b, i) => <img key={b.id} src={smallCover(b.image)} alt="" loading="lazy" width={560} height={840} className="box-book rounded-[2px_4px_0_0] shadow-lg" style={{ width: `${width}%`, left: `${start + i * step}%`, zIndex: i, '--i': i, '--mid': (shown.length - 1) / 2 } as CSSProperties} />)}
       <div className="box-case z-10 grid place-items-center px-4 text-center text-white" style={{ background: `linear-gradient(100deg, color-mix(in oklab, ${tone} 82%, white), ${tone} 40%, color-mix(in oklab, ${tone} 60%, black))` }}>
         <p className="line-clamp-2 font-display text-lg leading-tight font-semibold [text-shadow:0_1px_6px_rgb(0_0_0/.55)] sm:text-xl">{bundle.name}</p>
       </div>

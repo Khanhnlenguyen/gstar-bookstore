@@ -4,7 +4,7 @@
 
 # G-STAR Bookstore
 
-**Nhà sách trực tuyến với kệ sách ba chiều, đọc thử lật trang, combo, giao hàng, đổi trả, kho và báo cáo lãi**
+**Nhà sách trực tuyến với tường sách ba chiều, đọc thử lật trang, trò đoán sách mỗi ngày, giao hàng, đổi trả, kho và báo cáo lãi**
 
 Dự án cá nhân · Môn *Hệ thống và Công nghệ Web* · DHCNTT19A
 Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
@@ -46,6 +46,8 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 | **Gợi ý** | Mục “Dành cho bạn” dựa trên sách đã mua, đã thích, đã xem. Trả lời ba câu hỏi để nhà sách rút ra ba cuốn |
 | **Trợ lý Sao Nhỏ** | Tìm sách theo chủ đề và giá tiền, hỏi chính sách, tra đơn hàng ngay trong khung chat. Không cần khóa AI vẫn dùng được |
 | **Xem sách** | Kéo để xoay cuốn sách ba chiều, đọc thử với hiệu ứng lật trang, sách mua kèm, sách vừa xem |
+| **Tường sách** | Cả nhà sách dựng thành kệ gáy sách, dày mỏng theo số trang, cao thấp theo khổ sách thật. Chạm vào gáy để rút sách ra, xếp lại theo màu, chiều cao, tên hoặc thể loại |
+| **Đoán sách mỗi ngày** | Mỗi ngày một bìa sách che bằng ô vuông, sáu lượt đoán, đoán càng sớm càng nhiều sao. Khoe kết quả mà không lộ đáp án |
 | **Hỏi đáp, đánh giá** | Đặt câu hỏi dưới từng cuốn sách. Chỉ người đã nhận sách mới đánh giá được, kèm tối đa 4 ảnh |
 | **Khuyến mãi** | Flash sale đếm ngược có số suất, combo tự giảm khi giỏ có đủ bộ, mã giảm giá có điều kiện |
 | **Đặt trước** | Sách chưa phát hành có đồng hồ đếm ngược, đơn chỉ được giao sau ngày phát hành |
@@ -55,7 +57,9 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 | **Đơn hàng** | Theo dõi từng chặng của gói hàng, tự hủy đơn, mua lại, in phiếu, tra cứu bằng mã đơn và email |
 | **Đổi trả** | Gửi yêu cầu kèm ảnh trong 7 ngày, chọn hoàn tiền hoặc đổi cuốn khác, theo dõi từng bước |
 | **Sao thưởng** | Tích sao khi mua, khi đánh giá, khi điểm danh. Ba hạng thành viên, đổi sao lấy mã giảm giá riêng |
+| **Kệ sách của tôi** | Sách đã mua tự lên kệ, ghi trang đang đọc, đặt mục tiêu trong năm. Cuối năm có phần tổng kết và ảnh để chia sẻ |
 | **Tài khoản** | Đăng nhập bằng mật khẩu hoặc Google, xác thực hai lớp, thông báo, sổ địa chỉ, sách yêu thích, báo khi có hàng trở lại |
+| **Tiện ích** | Bảng lệnh <kbd>Ctrl</kbd> <kbd>K</kbd> để đi nhanh đến mọi trang và mọi cuốn sách. Cài lên điện thoại và máy tính như một ứng dụng, mất mạng vẫn có trang riêng. Mỗi cuốn sách có ảnh chia sẻ riêng cho Zalo, Facebook |
 
 ### Quản trị viên và nhân viên
 
@@ -74,9 +78,10 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 ### Hiệu ứng
 
 - Kệ sách ba chiều xoay dưới ánh đèn, màu căn phòng đổi theo bìa sách. Kéo dây đèn để đổi giữa giao diện sáng và tối.
-- Tuyết rơi và dây đèn dịp Giáng sinh, cánh hoa và lồng đèn dịp Tết, tự bật theo ngày.
+- Dịp Giáng sinh có tuyết rơi và cây thông xếp bằng sách trong kho, rung cây thì một cuốn rơi xuống. Dịp Tết có cánh hoa, lồng đèn và hái lộc lấy bao lì xì. Tất cả tự bật theo ngày.
 - Bìa sách trượt liền mạch từ kệ sang trang chi tiết, sách bay vào giỏ khi thêm, hộp combo mở ra khi rê chuột.
-- Chiếc xe chạy trên bản đồ đến đúng chặng của gói hàng.
+- Đặt hàng xong, sách tự nhảy vào hộp, hộp đóng nắp và thắt nơ. Chiếc xe chạy trên bản đồ đến đúng chặng của gói hàng.
+- Âm thanh phòng đọc gồm mưa, lò sưởi và dế đêm, trộn tùy ý. Trình duyệt tự tổng hợp tiếng nên không tải tệp nhạc nào.
 - Người bật chế độ giảm chuyển động trên máy sẽ thấy trang tĩnh, đủ chức năng.
 
 ### Email tự động
@@ -85,8 +90,14 @@ Xác thực tài khoản, đặt lại mật khẩu, xác nhận đơn hàng, đ
 
 ## Giao diện
 
-| Flash sale | Combo trọn bộ |
+| Tường sách | Đoán sách mỗi ngày |
 |:---:|:---:|
+| <img src="docs/screenshots/tuong-sach.webp" alt="Kệ gáy sách ba chiều với một cuốn được rút ra"> | <img src="docs/screenshots/doan-sach.webp" alt="Bìa sách che bằng ô vuông và các lượt đã đoán"> |
+| **Cây thông sách dịp Giáng sinh** | **Kệ sách của tôi** |
+| <img src="docs/screenshots/cay-thong.webp" alt="Cây thông xếp bằng sách, một cuốn vừa rơi xuống"> | <img src="docs/screenshots/ke-cua-toi.webp" alt="Kệ sách cá nhân và mục tiêu đọc trong năm"> |
+| **Tổng kết năm đọc sách** | **Bảng lệnh Ctrl K** |
+| <img src="docs/screenshots/tong-ket.webp" alt="Bốn màn của phần tổng kết năm"> | <img src="docs/screenshots/bang-lenh.webp" alt="Bảng lệnh tìm trang và sách"> |
+| **Flash sale** | **Combo trọn bộ** |
 | <img src="docs/screenshots/flash-sale.webp" alt="Trang flash sale"> | <img src="docs/screenshots/combo.webp" alt="Các hộp combo sách"> |
 | **Chi tiết sách** | **Đọc thử** |
 | <img src="docs/screenshots/chi-tiet.webp" alt="Chi tiết sách"> | <img src="docs/screenshots/doc-thu.webp" alt="Cuốn sách mở ra với trang lật"> |
@@ -147,7 +158,8 @@ Khi chưa cấu hình email, nội dung thư hiện trong cửa sổ dòng lện
 |---|---|
 | `npm run dev` | Chạy để phát triển |
 | `npm run build` | Cập nhật cơ sở dữ liệu rồi dựng bản chính thức |
-| `npm test` | Chạy kiểm thử tự động |
+| `npm test` | Chạy kiểm thử nghiệp vụ |
+| `npm run test:trinh-duyet` | Chạy kiểm thử trên Chrome, cần `npm run build` trước |
 | `npm run lint`, `npm run typecheck` | Kiểm tra mã nguồn |
 | `npm run sao-luu`, `npm run khoi-phuc` | Sao lưu và khôi phục dữ liệu |
 | `npm run db:generate` | Tạo tệp cập nhật cơ sở dữ liệu sau khi sửa `schema.ts` |
@@ -214,7 +226,7 @@ src/
 ├─ actions/          Xử lý biểu mẫu ở máy chủ
 ├─ components/       Thành phần giao diện và hiệu ứng
 └─ lib/
-   ├─ services/      Nghiệp vụ tài khoản, đơn hàng, kho, vận chuyển, đối soát, đổi trả
+   ├─ services/      Nghiệp vụ tài khoản, đơn hàng, kho, vận chuyển, đối soát, đổi trả, trò chơi, kệ sách
    ├─ payments/      VNPay, MoMo, ghi nhận kết quả
    ├─ shipping/      Giao Hàng Nhanh
    └─ db/            Bảng, kết nối, dữ liệu ban đầu
@@ -225,7 +237,7 @@ tests/               Kiểm thử tự động
 ```
 
 <details>
-<summary><b>Sơ đồ cơ sở dữ liệu, 50 bảng</b></summary>
+<summary><b>Sơ đồ cơ sở dữ liệu, 53 bảng</b></summary>
 
 Phần bán hàng:
 
@@ -238,7 +250,7 @@ Phần vận hành:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-operations-dark.svg">
-  <img src="docs/screenshots/gstar-operations.svg" alt="14 bảng vận hành nối với đơn hàng và sách, cùng danh sách 8 bảng khác" width="100%">
+  <img src="docs/screenshots/gstar-operations.svg" alt="14 bảng vận hành nối với đơn hàng và sách, cùng danh sách 11 bảng khác" width="100%">
 </picture>
 
 </details>
@@ -269,11 +281,13 @@ Phần vận hành:
 
 ## Kiểm thử
 
-`npm test` chạy 60 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay, MoMo và SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, sao lưu rồi khôi phục. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
+`npm test` chạy 70 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay, MoMo và SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, trò đoán sách, kệ sách, sao lưu rồi khôi phục. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
 
-GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 60 ca kiểm thử và dựng thử website mỗi lần đẩy mã lên `main`.
+`npm run test:trinh-duyet` mở bản đã đóng gói trên Chrome với cơ sở dữ liệu tạm. 16 ca gồm mua sách, đăng ký, tường sách, đoán sách, bảng lệnh, độ dễ tiếp cận và bề rộng của 10 trang chính.
 
-Quy trình của khách, nhân viên và quản trị viên được chạy trên trình duyệt Chrome (203 bước, 24/12/2026). 68 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
+GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 70 ca nghiệp vụ, dựng thử website rồi 16 ca trên trình duyệt mỗi lần đẩy mã lên `main`.
+
+Trước khi phát hành bản này, quy trình đầy đủ của khách, nhân viên và quản trị viên được chạy trên Chrome (257 bước, 24/12/2026). 74 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
 
 VNPay, MoMo, SePay, Giao Hàng Nhanh, Google và dịch vụ AI được kiểm thử trên máy chủ giả lập dựng theo tài liệu của từng bên. **Chưa có lần nào chạy qua hệ thống thật**, vì mỗi dịch vụ cần khóa của tài khoản riêng.
 

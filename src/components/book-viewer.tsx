@@ -21,7 +21,7 @@ export function BookViewer({ id, image, title, pages }: { id: number; image: str
       >
         <ViewTransition name={`bia-${id}`} share="bia" default="none">
           <div className="[transform-style:preserve-3d]">
-            <Book3D image={image} title={`Bìa sách ${title}`} depth={depth} eager style={{ transform: `rotateX(${turn.x}deg) rotateY(${turn.y}deg)`, transition: held ? 'none' : undefined }} />
+            <Book3D image={image} title={`Bìa sách ${title}`} depth={depth} eager="first" sizes="20rem" style={{ transform: `rotateX(${turn.x}deg) rotateY(${turn.y}deg)`, transition: held ? 'none' : undefined }} />
           </div>
         </ViewTransition>
       </div>

@@ -10,6 +10,7 @@ import { flyToCart } from '@/lib/effects';
 import { unitPrice } from '@/lib/pricing';
 import type { BookCardData, BookReview } from '@/lib/queries';
 import { formatDate, money } from '@/lib/text';
+import { smallCover } from '@/lib/cover';
 import { toast } from '@/lib/toast';
 import { Stars } from './book-card';
 import { ActionForm, Field, SubmitButton } from './form';
@@ -58,7 +59,7 @@ export function Together({ main, others, real }: { main: BookCardData; others: B
                 {i > 0 && <li aria-hidden className="mt-16 text-ink-soft sm:mt-24"><Plus /></li>}
                 <li className="w-1/4 max-w-36">
                   <label className="block cursor-pointer">
-                    <span className={`cover transition duration-300 ${on ? '' : 'scale-95 opacity-40 grayscale'}`}><img src={book.image} alt="" width={560} height={840} className="aspect-[2/3] w-full object-cover" /></span>
+                    <span className={`cover transition duration-300 ${on ? '' : 'scale-95 opacity-40 grayscale'}`}><img src={smallCover(book.image)} alt="" width={560} height={840} className="aspect-[2/3] w-full object-cover" /></span>
                     <span className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={on} onChange={() => setPicked(p => { const next = new Set(p); if (!next.delete(book.id)) next.add(book.id); return next; })} className="mt-0.5 size-4 shrink-0 accent-[#d4144f]" /><span className="line-clamp-2 font-medium">{i ? book.title : 'Cuốn đang xem'}</span></span>
                   </label>
                   <p className="mt-1 text-sm font-semibold text-ruby">{money(unitPrice(book))}</p>

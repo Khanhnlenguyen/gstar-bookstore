@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { Post } from '@/lib/db/schema';
 import type { BookCardData, currentFlashSale } from '@/lib/queries';
 import { formatDate, money, percentOff } from '@/lib/text';
+import { smallCover } from '@/lib/cover';
 import { toneOf } from '@/lib/tone';
 import { Book3D } from './book-3d';
 import { AddButton } from './book-bits';
@@ -46,7 +47,7 @@ export function CategoryTile({ name, slug, total, covers, index, wide }: { name:
         <div className="relative z-10 flex max-w-[52%] flex-col"><h3 className="text-2xl leading-tight sm:text-3xl">{name.replace(' - ', '\u00a0- ')}</h3><p className={`mt-2 ${tile.note}`}>{total} đầu sách</p><span className="mt-auto inline-flex items-center gap-2 font-semibold">Xem kệ sách<ArrowRight size={18} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5" /></span></div>
         <div aria-hidden className="absolute right-4 -bottom-12 h-56 w-36 sm:right-5 sm:-bottom-14 sm:h-64 sm:w-40">
           {covers.slice(0, 3).map((src, i) => (
-            <img key={src} src={src} alt="" loading="lazy" width={560} height={840} className="absolute bottom-0 left-1/2 w-28 origin-bottom -translate-x-1/2 rounded-[2px_5px_5px_2px] object-cover shadow-xl transition-transform duration-500 ease-out-soft [transform:rotate(var(--a))] group-hover:[transform:rotate(var(--b))_translateY(-20px)] sm:w-32"
+            <img key={src} src={smallCover(src)} alt="" loading="lazy" width={560} height={840} className="absolute bottom-0 left-1/2 w-28 origin-bottom -translate-x-1/2 rounded-[2px_5px_5px_2px] object-cover shadow-xl transition-transform duration-500 ease-out-soft [transform:rotate(var(--a))] group-hover:[transform:rotate(var(--b))_translateY(-20px)] sm:w-32"
               style={{ '--a': `${(i - 1) * 9}deg`, '--b': `${(i - 1) * 21}deg`, zIndex: i === 1 ? 3 : i } as CSSProperties} />
           ))}
         </div>
@@ -67,7 +68,7 @@ export function CollectionCard({ collection: c, large }: { collection: { id: num
         <h3 className={large ? 'text-3xl' : 'text-2xl'}>{c.name}</h3>
         <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-white/85">{c.description}</p>
         <div aria-hidden className="mt-auto flex items-end pt-8">
-          {c.books.slice(0, 5).map((b, i) => <img key={b.image} src={b.image} alt="" loading="lazy" width={560} height={840} className="-mr-5 w-[21%] rounded-[2px_4px_4px_2px] shadow-lg transition-transform duration-500 ease-out-soft group-hover:-translate-y-2" style={{ transitionDelay: `${i * 45}ms`, zIndex: 5 - i }} />)}
+          {c.books.slice(0, 5).map((b, i) => <img key={b.image} src={smallCover(b.image)} alt="" loading="lazy" width={560} height={840} className="-mr-5 w-[21%] rounded-[2px_4px_4px_2px] shadow-lg transition-transform duration-500 ease-out-soft group-hover:-translate-y-2" style={{ transitionDelay: `${i * 45}ms`, zIndex: 5 - i }} />)}
         </div>
         <span className="mt-6 inline-flex items-center gap-2 font-semibold text-star">Xem {c.books.length} cuốn<ArrowRight size={18} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5" /></span>
       </Link>
@@ -80,7 +81,7 @@ export function PostCard({ post, image }: { post: Post; image?: string }) {
     <li className="rise">
       <Link href={`/goc-doc-sach/${post.slug}`} className="group block">
         <span className="relative grid h-52 place-items-center overflow-hidden rounded-3xl" style={{ background: `linear-gradient(140deg, ${toneOf(image ?? post.slug)}, var(--color-night))` }}>
-          {image && <img src={image} alt="" loading="lazy" width={560} height={840} className="w-28 rotate-[-7deg] rounded-[2px_5px_5px_2px] shadow-2xl transition-transform duration-500 ease-out-soft group-hover:scale-110 group-hover:rotate-0" />}
+          {image && <img src={smallCover(image)} alt="" loading="lazy" width={560} height={840} className="w-28 rotate-[-7deg] rounded-[2px_5px_5px_2px] shadow-2xl transition-transform duration-500 ease-out-soft group-hover:scale-110 group-hover:rotate-0" />}
         </span>
         <span className="mt-4 block text-sm text-ink-soft">{formatDate(post.createdAt)}</span>
         <span className="mt-1 block font-display text-xl leading-snug font-semibold transition-colors group-hover:text-ruby">{post.title}</span>
