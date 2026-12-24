@@ -213,7 +213,7 @@ Việc này chỉ chạy khi kho mã nguồn ở chế độ **Private**, vì t�
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-architecture-dark.svg">
-  <img src="docs/screenshots/gstar-architecture.svg" alt="Trình duyệt gọi Next.js trên Vercel, lớp nghiệp vụ làm việc với PostgreSQL, cổng thanh toán, Giao Hàng Nhanh và Google" width="100%">
+  <img src="docs/screenshots/gstar-architecture.svg" alt="Trình duyệt gọi Next.js trên Vercel qua ba lối đọc, ghi và API. Cả ba dùng chung lớp nghiệp vụ, lớp này làm việc với PostgreSQL, cổng thanh toán, Giao Hàng Nhanh và Google. Các dịch vụ báo kết quả về bằng webhook" width="100%">
 </picture>
 </div>
 
