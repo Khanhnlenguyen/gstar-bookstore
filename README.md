@@ -1,12 +1,16 @@
 <div align="center">
 
-<img src="public/logo.png" alt="G-STAR Bookstore" width="240">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo-toi.png">
+  <img src="public/logo.png" alt="G-STAR Bookstore" width="240">
+</picture>
 
 # G-STAR Bookstore
 
-**Nhà sách trực tuyến với tường sách ba chiều, đọc thử lật trang, trò đoán sách mỗi ngày, giao hàng, đổi trả, kho và báo cáo lãi**
+**Nhà sách trực tuyến có tường sách ba chiều, đọc thử lật trang, trò đoán sách mỗi ngày**<br>
+**và đủ phần giao hàng, đổi trả, kho, báo cáo lãi cho người bán**
 
-Dự án cá nhân · Môn *Hệ thống và Công nghệ Web* · DHCNTT19A
+Dự án cá nhân · Môn *Hệ thống và Công nghệ Web* · DHCNTT19A<br>
 Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
@@ -16,25 +20,56 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-[Tính năng](#tính-năng) ·
-[Giao diện](#giao-diện) ·
-[Chạy trên máy](#chạy-trên-máy) ·
-[Đưa lên Vercel](#đưa-lên-vercel) ·
-[Kết nối dịch vụ](#kết-nối-dịch-vụ) ·
-[Sao lưu](#sao-lưu) ·
-[Kiến trúc](#kiến-trúc) ·
-[Bảo mật](#bảo-mật) ·
-[Kiểm thử](#kiểm-thử)
-
 ### [gstar-bookstore.vercel.app](https://gstar-bookstore.vercel.app)
 
 [![Kiểm thử](https://github.com/Khanhnlenguyen/gstar-bookstore/actions/workflows/kiem-thu.yml/badge.svg)](https://github.com/Khanhnlenguyen/gstar-bookstore/actions/workflows/kiem-thu.yml)
 
-<img src="docs/screenshots/trang-chu.webp" alt="Trang chủ G-STAR Bookstore" width="100%">
+<img src="docs/demo/ke-sach.webp" alt="Trang chủ: chuyển sách trên kệ ba chiều, màu phòng đổi theo bìa, kéo dây đèn để tắt và bật đèn" width="100%">
+
+| 40 | 72 | 53 | 4 | 87 |
+|:---:|:---:|:---:|:---:|:---:|
+| cuốn sách có sẵn | trang giao diện | bảng dữ liệu | cách trả tiền | ca kiểm thử tự động |
 
 </div>
 
 > Đây là sản phẩm học tập, không kinh doanh và không giao hàng thật. Ảnh bìa và nội dung giới thiệu sách thuộc về tác giả và nhà xuất bản.
+
+## Mục lục
+
+| Sản phẩm | Cài đặt | Kỹ thuật |
+|---|---|---|
+| [Xem thử nhanh](#xem-thử-nhanh) | [Chạy trên máy](#chạy-trên-máy) | [Công nghệ](#công-nghệ) |
+| [Hành trình mua sách](#hành-trình-mua-sách) | [Dữ liệu mẫu](#dữ-liệu-mẫu) | [Kiến trúc](#kiến-trúc) |
+| [Tính năng](#tính-năng) | [Đưa lên Vercel](#đưa-lên-vercel) | [Cơ sở dữ liệu](#cơ-sở-dữ-liệu) |
+| [Giao diện](#giao-diện) | [Kết nối dịch vụ](#kết-nối-dịch-vụ) | [Xử lý đơn hàng](#xử-lý-đơn-hàng) |
+| [Bản đồ trang](#bản-đồ-trang) | [Sao lưu](#sao-lưu) | [Bảo mật](#bảo-mật) |
+| [Ai được làm gì](#ai-được-làm-gì) | [Hạn chế](#hạn-chế) | [Tốc độ](#tốc-độ) và [Kiểm thử](#kiểm-thử) |
+
+## Xem thử nhanh
+
+Các đoạn dưới đây được quay trực tiếp trên website.
+
+| Tường sách | Đọc thử |
+|:---:|:---:|
+| <img src="docs/demo/tuong-sach.webp" alt="Rút một cuốn khỏi kệ gáy sách, xếp lại theo màu rồi rút cuốn khác"> | <img src="docs/demo/doc-thu.webp" alt="Kéo để xoay cuốn sách ba chiều, mở đọc thử và lật từng trang"> |
+| Chạm vào gáy để rút sách, xếp lại theo màu | Kéo để xoay cuốn sách, mở ra và lật từng trang |
+| **Đoán sách mỗi ngày** | **Đặt hàng** |
+| <img src="docs/demo/doan-sach.webp" alt="Đoán sai hai lượt, bìa sách rõ dần, đoán đúng ở lượt thứ ba"> | <img src="docs/demo/dat-hang.webp" alt="Bấm đặt hàng, sách nhảy vào hộp, hộp đóng nắp và dán tem"> |
+| Mỗi lượt sai, bìa sách rõ thêm một chút | Sách nhảy vào hộp, hộp đóng nắp và dán tem |
+| **Thêm vào giỏ** | **Bảng lệnh Ctrl K** |
+| <img src="docs/demo/gio-hang.webp" alt="Bìa sách bay vào giỏ, ngăn kéo giỏ hàng mở ra"> | <img src="docs/demo/bang-lenh.webp" alt="Nhấn Ctrl K, gõ tên sách và đến thẳng trang sách"> |
+| Bìa sách bay vào giỏ, ngăn kéo mở ra | Gõ vài chữ rồi đến thẳng trang cần mở |
+
+Dịp Giáng sinh, trang chủ có cây thông xếp bằng sách trong kho. Rung cây thì một cuốn rơi xuống để gợi ý cho khách.
+
+<img src="docs/demo/cay-thong.webp" alt="Bấm Rung cây, cây thông sách lắc lư, sao rơi và một cuốn sách được gợi ý" width="100%">
+
+## Hành trình mua sách
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-journey-dark.svg">
+  <img src="docs/screenshots/gstar-journey.svg" alt="Tám chặng: khám phá, xem sách, giỏ hàng, đặt hàng, thanh toán, nhận sách, đổi trả và đánh giá, đọc và quay lại" width="100%">
+</picture>
 
 ## Tính năng
 
@@ -46,7 +81,7 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 | **Gợi ý** | Mục “Dành cho bạn” dựa trên sách đã mua, đã thích, đã xem. Trả lời ba câu hỏi để nhà sách rút ra ba cuốn |
 | **Trợ lý Sao Nhỏ** | Tìm sách theo chủ đề và giá tiền, hỏi chính sách, tra đơn hàng ngay trong khung chat. Không cần khóa AI vẫn dùng được |
 | **Xem sách** | Kéo để xoay cuốn sách ba chiều, đọc thử với hiệu ứng lật trang, sách mua kèm, sách vừa xem |
-| **Tường sách** | Cả nhà sách dựng thành kệ gáy sách, dày mỏng theo số trang, cao thấp theo khổ sách thật. Chạm vào gáy để rút sách ra, xếp lại theo màu, chiều cao, tên hoặc thể loại |
+| **Tường sách** | Cả nhà sách dựng thành kệ gáy sách, dày mỏng theo số trang, cao thấp theo khổ sách thật. Xếp lại theo màu, chiều cao, tên hoặc thể loại |
 | **Đoán sách mỗi ngày** | Mỗi ngày một bìa sách che bằng ô vuông, sáu lượt đoán, đoán càng sớm càng nhiều sao. Khoe kết quả mà không lộ đáp án |
 | **Hỏi đáp, đánh giá** | Đặt câu hỏi dưới từng cuốn sách. Chỉ người đã nhận sách mới đánh giá được, kèm tối đa 4 ảnh |
 | **Khuyến mãi** | Flash sale đếm ngược có số suất, combo tự giảm khi giỏ có đủ bộ, mã giảm giá có điều kiện |
@@ -56,10 +91,16 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 | **Thanh toán** | VNPay, ví MoMo, chuyển khoản VietQR, trả tiền khi nhận hàng. Thanh toán lại được khi lần trước không thành công |
 | **Đơn hàng** | Theo dõi từng chặng của gói hàng, tự hủy đơn, mua lại, in phiếu, tra cứu bằng mã đơn và email |
 | **Đổi trả** | Gửi yêu cầu kèm ảnh trong 7 ngày, chọn hoàn tiền hoặc đổi cuốn khác, theo dõi từng bước |
-| **Sao thưởng** | Tích sao khi mua, khi đánh giá, khi điểm danh. Ba hạng thành viên, đổi sao lấy mã giảm giá riêng |
 | **Kệ sách của tôi** | Sách đã mua tự lên kệ, ghi trang đang đọc, đặt mục tiêu trong năm. Cuối năm có phần tổng kết và ảnh để chia sẻ |
 | **Tài khoản** | Đăng nhập bằng mật khẩu hoặc Google, xác thực hai lớp, thông báo, sổ địa chỉ, sách yêu thích, báo khi có hàng trở lại |
-| **Tiện ích** | Bảng lệnh <kbd>Ctrl</kbd> <kbd>K</kbd> để đi nhanh đến mọi trang và mọi cuốn sách. Cài lên điện thoại và máy tính như một ứng dụng, mất mạng vẫn có trang riêng. Mỗi cuốn sách có ảnh chia sẻ riêng cho Zalo, Facebook |
+| **Tiện ích** | Bảng lệnh <kbd>Ctrl</kbd> <kbd>K</kbd>. Cài lên điện thoại và máy tính như một ứng dụng, mất mạng vẫn có trang riêng. Mỗi cuốn sách có ảnh chia sẻ riêng cho Zalo, Facebook |
+
+### Sao thưởng
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-stars-dark.svg">
+  <img src="docs/screenshots/gstar-stars.svg" alt="Ba hạng Sao Mai, Sao Hôm, Bắc Đẩu; số sao nhận khi điểm danh bảy ngày và khi đoán sách; ba món quà đổi bằng 150, 300 và 650 sao" width="100%">
+</picture>
 
 ### Quản trị viên và nhân viên
 
@@ -77,58 +118,134 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 
 ### Hiệu ứng
 
-- Kệ sách ba chiều xoay dưới ánh đèn, màu căn phòng đổi theo bìa sách. Kéo dây đèn để đổi giữa giao diện sáng và tối.
-- Dịp Giáng sinh có tuyết rơi và cây thông xếp bằng sách trong kho, rung cây thì một cuốn rơi xuống. Dịp Tết có cánh hoa, lồng đèn và hái lộc lấy bao lì xì. Tất cả tự bật theo ngày.
-- Bìa sách trượt liền mạch từ kệ sang trang chi tiết, sách bay vào giỏ khi thêm, hộp combo mở ra khi rê chuột.
-- Đặt hàng xong, sách tự nhảy vào hộp, hộp đóng nắp và thắt nơ. Chiếc xe chạy trên bản đồ đến đúng chặng của gói hàng.
-- Âm thanh phòng đọc gồm mưa, lò sưởi và dế đêm, trộn tùy ý. Trình duyệt tự tổng hợp tiếng nên không tải tệp nhạc nào.
-- Người bật chế độ giảm chuyển động trên máy sẽ thấy trang tĩnh, đủ chức năng.
+| Ở đâu | Khách thấy gì |
+|---|---|
+| **Trang chủ** | Kệ sách ba chiều xoay dưới ánh đèn, màu căn phòng đổi theo bìa sách. Kéo dây đèn để đổi giữa giao diện sáng và tối |
+| **Chuyển trang** | Bìa sách trượt liền mạch từ kệ sang trang chi tiết |
+| **Giỏ hàng, combo** | Sách bay vào giỏ khi thêm, hộp combo mở ra khi rê chuột |
+| **Đặt hàng** | Sách nhảy vào hộp, hộp đóng nắp và dán tem |
+| **Giao hàng** | Chiếc xe chạy trên bản đồ đến đúng chặng của gói hàng |
+| **Giáng sinh** | Tuyết rơi, dây đèn và cây thông xếp bằng sách, tự bật theo ngày |
+| **Tết** | Cánh hoa, lồng đèn và hái lộc lấy bao lì xì, tự bật theo ngày |
+| **Âm thanh phòng đọc** | Mưa, lò sưởi và dế đêm, trộn tùy ý. Trình duyệt tự tổng hợp tiếng nên không tải tệp nhạc nào |
+| **Giảm chuyển động** | Người bật chế độ này trên máy sẽ thấy trang tĩnh, đủ chức năng |
 
 ### Email tự động
 
-Xác thực tài khoản, đặt lại mật khẩu, xác nhận đơn hàng, đã nhận tiền, đơn đổi trạng thái, kết quả đổi trả, sách có hàng trở lại, nhắc giỏ hàng bỏ quên, trả lời góp ý. Email lỗi không làm hỏng đơn hàng và được ghi vào nhật ký.
+| Khi nào | Người nhận | Nội dung |
+|---|---|---|
+| Đăng ký tài khoản | Thành viên | Liên kết xác thực địa chỉ email |
+| Quên mật khẩu | Thành viên | Liên kết đặt lại, dùng một lần |
+| Đặt hàng xong | Người mua | Danh sách sách, tổng tiền, địa chỉ, liên kết xem đơn |
+| Tiền về | Người mua | Xác nhận đã nhận tiền, hoặc báo hoàn tiền nếu đơn đã hủy |
+| Đơn đổi trạng thái | Người mua | Trạng thái mới, mã vận đơn khi bắt đầu giao |
+| Yêu cầu đổi trả có kết quả | Người mua | Bước tiếp theo hoặc số tiền hoàn |
+| Sách có hàng trở lại | Người đã đăng ký nhận tin | Liên kết đến cuốn sách |
+| Giỏ hàng bỏ quên | Thành viên đồng ý nhận tin | Những cuốn còn trong giỏ, chỉ nhắc một lần |
+| Nhà sách trả lời góp ý | Người gửi góp ý | Câu trả lời |
+
+Email lỗi không làm hỏng đơn hàng và được ghi vào nhật ký.
 
 ## Giao diện
 
-| Tường sách | Đoán sách mỗi ngày |
+Ảnh chụp với dữ liệu mẫu, không phải khách hàng hay doanh thu thật.
+
+### Mua sách
+
+**Trang chủ**
+
+<img src="docs/screenshots/trang-chu.webp" alt="Trang chủ với kệ sách dưới ánh đèn" width="100%">
+
+| Các kệ sách trên trang chủ | Cây thông sách mùa Giáng sinh |
 |:---:|:---:|
-| <img src="docs/screenshots/tuong-sach.webp" alt="Kệ gáy sách ba chiều với một cuốn được rút ra"> | <img src="docs/screenshots/doan-sach.webp" alt="Bìa sách che bằng ô vuông và các lượt đã đoán"> |
-| **Cây thông sách dịp Giáng sinh** | **Kệ sách của tôi** |
-| <img src="docs/screenshots/cay-thong.webp" alt="Cây thông xếp bằng sách, một cuốn vừa rơi xuống"> | <img src="docs/screenshots/ke-cua-toi.webp" alt="Kệ sách cá nhân và mục tiêu đọc trong năm"> |
-| **Tổng kết năm đọc sách** | **Bảng lệnh Ctrl K** |
-| <img src="docs/screenshots/tong-ket.webp" alt="Bốn màn của phần tổng kết năm"> | <img src="docs/screenshots/bang-lenh.webp" alt="Bảng lệnh tìm trang và sách"> |
+| <img src="docs/screenshots/trang-chu-2.webp" alt="Các kệ sách phía dưới trang chủ"> | <img src="docs/screenshots/cay-thong.webp" alt="Cây thông xếp bằng gáy sách trên trang chủ"> |
+| **Danh mục** | **Chi tiết sách** |
+| <img src="docs/screenshots/danh-muc.webp" alt="Danh mục sách"> | <img src="docs/screenshots/chi-tiet.webp" alt="Chi tiết sách"> |
+| **Tường sách** | **Đọc thử** |
+| <img src="docs/screenshots/tuong-sach.webp" alt="Bức tường gáy sách, một cuốn được rút ra"> | <img src="docs/screenshots/doc-thu.webp" alt="Sách đọc thử đang mở hai trang"> |
 | **Flash sale** | **Combo trọn bộ** |
 | <img src="docs/screenshots/flash-sale.webp" alt="Trang flash sale"> | <img src="docs/screenshots/combo.webp" alt="Các hộp combo sách"> |
-| **Chi tiết sách** | **Đọc thử** |
-| <img src="docs/screenshots/chi-tiet.webp" alt="Chi tiết sách"> | <img src="docs/screenshots/doc-thu.webp" alt="Cuốn sách mở ra với trang lật"> |
-| **Trợ lý Sao Nhỏ** | **Giao diện tối** |
-| <img src="docs/screenshots/tro-ly.webp" alt="Khung chat của trợ lý Sao Nhỏ"> | <img src="docs/screenshots/toi.webp" alt="Trang chủ khi tắt đèn"> |
-| **Danh mục** | **Tìm sách hợp bạn** |
-| <img src="docs/screenshots/danh-muc.webp" alt="Danh mục sách"> | <img src="docs/screenshots/goi-y-sach.webp" alt="Ba cuốn sách được gợi ý"> |
-| **Bộ sưu tập** | **Hỏi đáp về sách** |
-| <img src="docs/screenshots/bo-suu-tap.webp" alt="Các bộ sưu tập"> | <img src="docs/screenshots/hoi-dap.webp" alt="Câu hỏi của khách và câu trả lời"> |
-| **Ngăn kéo giỏ hàng** | **Thanh toán và gói quà** |
-| <img src="docs/screenshots/ngan-keo.webp" alt="Ngăn kéo giỏ hàng"> | <img src="docs/screenshots/thanh-toan.webp" alt="Trang thanh toán"> |
-| **Theo dõi gói hàng** | **Đơn hàng (mã QR đã được che)** |
-| <img src="docs/screenshots/hanh-trinh.webp" alt="Chiếc xe chạy theo chặng đường của gói hàng"> | <img src="docs/screenshots/don-hang.webp" alt="Đơn hàng chờ chuyển khoản"> |
-| **Sao thưởng** | **Xác thực hai lớp (mã QR đã được che)** |
-| <img src="docs/screenshots/sao-thuong.webp" alt="Trang sao thưởng"> | <img src="docs/screenshots/hai-lop.webp" alt="Bật xác thực hai lớp"> |
+| **Bộ sưu tập** | **Tìm sách hợp bạn** |
+| <img src="docs/screenshots/bo-suu-tap.webp" alt="Các bộ sưu tập"> | <img src="docs/screenshots/goi-y-sach.webp" alt="Ba cuốn sách được gợi ý"> |
+| **Hỏi đáp về sách** | **Trợ lý Sao Nhỏ** |
+| <img src="docs/screenshots/hoi-dap.webp" alt="Câu hỏi của khách và câu trả lời"> | <img src="docs/screenshots/tro-ly.webp" alt="Khung chat của trợ lý Sao Nhỏ"> |
+| **Đoán sách mỗi ngày** | **Bảng lệnh Ctrl K** |
+| <img src="docs/screenshots/doan-sach.webp" alt="Trò đoán sách với bìa bị che"> | <img src="docs/screenshots/bang-lenh.webp" alt="Bảng lệnh đang gợi ý sách và trang"> |
 
-**Trang quản trị**
+### Đặt hàng và nhận sách
 
-| Báo cáo doanh thu và lãi gộp | Kho hàng |
+| Ngăn kéo giỏ hàng | Giỏ hàng |
 |:---:|:---:|
-| <img src="docs/screenshots/admin-bao-cao.webp" alt="Báo cáo kinh doanh"> | <img src="docs/screenshots/admin-kho.webp" alt="Tồn kho, giá vốn và lãi mỗi cuốn"> |
-| **Đổi trả** | **Nhân viên và quyền** |
-| <img src="docs/screenshots/admin-doi-tra.webp" alt="Xử lý yêu cầu đổi trả"> | <img src="docs/screenshots/admin-nhan-vien.webp" alt="Giao việc cho nhân viên"> |
-| **Tổng quan** | **Flash sale** |
-| <img src="docs/screenshots/admin.webp" alt="Trang tổng quan của quản trị viên"> | <img src="docs/screenshots/admin-flash.webp" alt="Quản lý flash sale"> |
+| <img src="docs/screenshots/ngan-keo.webp" alt="Ngăn kéo giỏ hàng"> | <img src="docs/screenshots/gio-hang.webp" alt="Trang giỏ hàng"> |
+| **Thanh toán và gói quà** | **Đơn hàng (mã QR đã được che)** |
+| <img src="docs/screenshots/thanh-toan.webp" alt="Trang thanh toán"> | <img src="docs/screenshots/don-hang.webp" alt="Đơn hàng chờ chuyển khoản"> |
+| **Theo dõi gói hàng** | **Sao thưởng** |
+| <img src="docs/screenshots/hanh-trinh.webp" alt="Chiếc xe chạy theo chặng đường của gói hàng"> | <img src="docs/screenshots/sao-thuong.webp" alt="Trang sao thưởng"> |
+
+### Tài khoản
+
+| Kệ sách của tôi | Tổng kết năm đọc sách |
+|:---:|:---:|
+| <img src="docs/screenshots/ke-cua-toi.webp" alt="Kệ sách cá nhân và mục tiêu đọc trong năm"> | <img src="docs/screenshots/tong-ket.webp" alt="Bốn màn của phần tổng kết năm"> |
+| **Xác thực hai lớp (mã QR đã được che)** | **Giao diện tối** |
+| <img src="docs/screenshots/hai-lop.webp" alt="Bật xác thực hai lớp"> | <img src="docs/screenshots/toi.webp" alt="Trang chủ khi tắt đèn"> |
+
+### Trang quản trị
+
+**Tổng quan**
+
+<img src="docs/screenshots/admin.webp" alt="Trang tổng quan của quản trị viên" width="100%">
+
+| Báo cáo doanh thu và lãi gộp | Đơn hàng |
+|:---:|:---:|
+| <img src="docs/screenshots/admin-bao-cao.webp" alt="Báo cáo kinh doanh"> | <img src="docs/screenshots/admin-don-hang.webp" alt="Danh sách đơn hàng của nhà sách"> |
+| **Đổi trả** | **Kho hàng** |
+| <img src="docs/screenshots/admin-doi-tra.webp" alt="Xử lý yêu cầu đổi trả"> | <img src="docs/screenshots/admin-kho.webp" alt="Tồn kho, giá vốn và lãi mỗi cuốn"> |
+| **Flash sale** | **Nhân viên và quyền** |
+| <img src="docs/screenshots/admin-flash.webp" alt="Quản lý flash sale"> | <img src="docs/screenshots/admin-nhan-vien.webp" alt="Giao việc cho nhân viên"> |
+
+### Trên điện thoại
 
 <div align="center">
-<img src="docs/screenshots/dien-thoai.webp" alt="Giao diện trên điện thoại" width="90%">
+<img src="docs/screenshots/dien-thoai.webp" alt="Bốn màn hình của website trên điện thoại" width="95%">
 </div>
 
-Ảnh chụp với dữ liệu mẫu, không phải khách hàng hay doanh thu thật.
+## Bản đồ trang
+
+Bấm vào tên để mở trang thật.
+
+| Nhóm | Trang |
+|---|---|
+| **Tìm và chọn sách** | [Trang chủ](https://gstar-bookstore.vercel.app) · [Tất cả sách](https://gstar-bookstore.vercel.app/sach) · [Tường sách](https://gstar-bookstore.vercel.app/tuong-sach) · [Tác giả](https://gstar-bookstore.vercel.app/tac-gia) · [Bộ sưu tập](https://gstar-bookstore.vercel.app/bo-suu-tap) · [Tìm sách hợp bạn](https://gstar-bookstore.vercel.app/tim-sach-hop-ban) |
+| **Khuyến mãi** | [Flash sale](https://gstar-bookstore.vercel.app/flash-sale) · [Combo](https://gstar-bookstore.vercel.app/combo) · [Mã giảm giá](https://gstar-bookstore.vercel.app/khuyen-mai) |
+| **Mua hàng** | [Giỏ hàng](https://gstar-bookstore.vercel.app/gio-hang) · Thanh toán · Đơn hàng · Yêu cầu đổi trả · [Tra cứu đơn](https://gstar-bookstore.vercel.app/tra-cuu) |
+| **Đọc và chơi** | [Đoán sách mỗi ngày](https://gstar-bookstore.vercel.app/doan-sach) · [Góc đọc sách](https://gstar-bookstore.vercel.app/goc-doc-sach) |
+| **Tài khoản** | [Đăng ký](https://gstar-bookstore.vercel.app/dang-ky) · [Đăng nhập](https://gstar-bookstore.vercel.app/dang-nhap) · Đơn hàng của tôi · Kệ sách · Năm đọc sách · Sao thưởng · Thông báo · Yêu thích · Sổ địa chỉ · Hồ sơ · Bảo mật |
+| **Nhà sách** | [Giới thiệu](https://gstar-bookstore.vercel.app/gioi-thieu) · [Liên hệ](https://gstar-bookstore.vercel.app/lien-he) · [Giao hàng](https://gstar-bookstore.vercel.app/chinh-sach/giao-hang) và các chính sách khác |
+| **Quản trị: đơn hàng** | Tổng quan · Đơn hàng · Phiếu đóng gói · Giao dịch chuyển khoản · Đổi trả |
+| **Quản trị: sách và kho** | Sách · Nhập từ Excel · Thể loại · Kho · Thẻ kho · Phiếu nhập · Nhà cung cấp |
+| **Quản trị: bán hàng** | Flash sale · Combo · Mã giảm giá · Bộ sưu tập · Bài viết · Đánh giá · Hỏi đáp · Khách hàng · Góp ý |
+| **Quản trị: hệ thống** | Báo cáo · Nhân viên · Nhật ký · Cài đặt · Kết nối dịch vụ · Lỗi website · Sao lưu |
+
+## Ai được làm gì
+
+✅ được làm · 🔑 khi quản trị viên giao phần việc đó · trống là không được
+
+| Việc | Khách vãng lai | Thành viên | Nhân viên | Quản trị viên |
+|---|:---:|:---:|:---:|:---:|
+| Tìm, xem, đọc thử, mua sách | ✅ | ✅ | ✅ | ✅ |
+| Tra cứu, hủy đơn chờ xác nhận, yêu cầu đổi trả | ✅ | ✅ | ✅ | ✅ |
+| Chơi đoán sách | ✅ | ✅ | ✅ | ✅ |
+| Hỏi đáp, đánh giá sách đã nhận, yêu thích | | ✅ | ✅ | ✅ |
+| Tích sao, kệ sách, tổng kết năm, sổ địa chỉ | | ✅ | ✅ | ✅ |
+| Xử lý đơn, vận đơn, chuyển khoản, đổi trả | | | 🔑 | ✅ |
+| Sửa sách, nhập hàng, kiểm kho | | | 🔑 | ✅ |
+| Flash sale, mã giảm giá, combo | | | 🔑 | ✅ |
+| Bộ sưu tập, bài viết, đánh giá, hỏi đáp | | | 🔑 | ✅ |
+| Xem khách hàng, trả lời góp ý | | | 🔑 | ✅ |
+| Báo cáo, nhân viên, nhật ký, cài đặt, sao lưu | | | | ✅ |
+
+Quyền được kiểm tra ở máy chủ cho từng trang và từng thao tác. Người không có quyền nhận trang 404.
 
 ## Chạy trên máy
 
@@ -141,16 +258,9 @@ npm install
 npm run dev
 ```
 
-Mở <http://localhost:3000>. Lần đầu, website tự tạo cơ sở dữ liệu PostgreSQL nhúng trong thư mục `.data` và nạp 40 cuốn sách cùng dữ liệu mẫu. Mở <http://localhost:3000/cai-dat> để tạo tài khoản quản trị. Trang này tự đóng khi đã có quản trị viên.
-
-<details>
-<summary><b>Dữ liệu mẫu gồm những gì</b></summary>
-
-- 4 bộ sưu tập, 3 bài viết, 4 combo và một đợt flash sale.
-- Trang đọc thử của 6 cuốn. Đoạn văn được dịch thẳng từ nguyên tác đã hết hạn bảo hộ bản quyền, không phải bản dịch trong sách đang bán. Trang đầu mỗi phần đọc thử có ghi rõ.
-- Một phiếu nhập của “Nhà cung cấp mẫu”: mỗi đầu sách 10 cuốn, giá nhập ước tính khoảng 65% giá bán. Báo cáo lãi chỉ đúng sau khi nhập giá vốn thật.
-
-</details>
+1. Mở <http://localhost:3000>. Lần đầu, website tự tạo cơ sở dữ liệu PostgreSQL nhúng trong thư mục `.data` và nạp dữ liệu mẫu.
+2. Mở <http://localhost:3000/cai-dat> để tạo tài khoản quản trị. Trang này tự đóng khi đã có quản trị viên.
+3. Vào <http://localhost:3000/admin> để quản lý nhà sách.
 
 Khi chưa cấu hình email, nội dung thư hiện trong cửa sổ dòng lệnh, nên vẫn thử được chức năng quên mật khẩu.
 
@@ -158,18 +268,124 @@ Khi chưa cấu hình email, nội dung thư hiện trong cửa sổ dòng lện
 |---|---|
 | `npm run dev` | Chạy để phát triển |
 | `npm run build` | Cập nhật cơ sở dữ liệu rồi dựng bản chính thức |
+| `npm start` | Chạy bản đã dựng |
 | `npm test` | Chạy kiểm thử nghiệp vụ |
 | `npm run test:trinh-duyet` | Chạy kiểm thử trên Chrome, cần `npm run build` trước |
 | `npm run lint`, `npm run typecheck` | Kiểm tra mã nguồn |
 | `npm run sao-luu`, `npm run khoi-phuc` | Sao lưu và khôi phục dữ liệu |
 | `npm run db:generate` | Tạo tệp cập nhật cơ sở dữ liệu sau khi sửa `schema.ts` |
 
+## Dữ liệu mẫu
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-sample-dark.svg">
+  <img src="docs/screenshots/gstar-sample.svg" alt="40 cuốn sách gồm 17 cuốn văn học nước ngoài, 13 cuốn văn học Việt Nam, 10 cuốn manga và comic, vẽ thành gáy sách trên ba kệ, kèm danh sách dữ liệu mẫu khác" width="100%">
+</picture>
+
+### Sách theo thể loại
+
+Bấm vào tên sách để mở trang thật. Giá dưới đây chưa tính flash sale.
+
+#### Văn học nước ngoài, 17 cuốn
+
+<img src="docs/screenshots/sach-van-hoc-nuoc-ngoai.webp" alt="Bìa 17 cuốn văn học nước ngoài" width="100%">
+
+| Sách | Tác giả | Số trang | Giá bán |
+|---|---|:---:|---:|
+| [Hắc Tuấn Mã - Hồi kí của một chú ngựa](https://gstar-bookstore.vercel.app/sach/hac-tuan-ma-hoi-ki-cua-mot-chu-ngua) | Anna Sewell | 320 | 33.000₫ |
+| [Zoey và Xá xị - Tập 8 - Bíp và hoa hồng](https://gstar-bookstore.vercel.app/sach/zoey-va-xa-xi-tap-8-bip-va-hoa-hong) | Asia Citro, Marion Lindsay | 100 | 27.000₫ |
+| [Mia và trang trại dế của nội](https://gstar-bookstore.vercel.app/sach/mia-va-trang-trai-de-cua-noi) | Kate Messner | 308 | 32.500₫ |
+| [Công chúa nhỏ](https://gstar-bookstore.vercel.app/sach/cong-chua-nho) | Frances Hodgson Burnett | 336 | 67.500₫ |
+| [Cậu Bé Dòng Sông](https://gstar-bookstore.vercel.app/sach/cau-be-dong-song) | Tim Bowler | 192 | 58.500₫ |
+| [The Doldrums - Vùng biển lặng](https://gstar-bookstore.vercel.app/sach/the-doldrums-vung-bien-lang) | Nicholas Gannon | 326 | 27.900₫ |
+| [Người kể chuyện cuối cùng](https://gstar-bookstore.vercel.app/sach/nguoi-ke-chuyen-cuoi-cung) | Donna Barba Higuera | 376 | 89.100₫ |
+| [Cô bé Matilda](https://gstar-bookstore.vercel.app/sach/co-be-matilda) | Roald Dahl | 244 | 54.000₫ |
+| [Không gia đình](https://gstar-bookstore.vercel.app/sach/khong-gia-dinh) | Hector Malot | 464 | 135.000₫ |
+| [Chuyện rừng xanh](https://gstar-bookstore.vercel.app/sach/chuyen-rung-xanh) | Rudyard Kipling | 244 | 63.000₫ |
+| [Zoey và Xá xị - Tập 1 - Kẹo Dẻo và những chú rồng](https://gstar-bookstore.vercel.app/sach/zoey-va-xa-xi-tap-1-keo-deo-va-nhung-chu-rong) | Asia Citro, Marion Lindsay | 100 | 27.000₫ |
+| [Chuyện gia đình March - Các cậu bé của Jo](https://gstar-bookstore.vercel.app/sach/chuyen-gia-dinh-march-cac-cau-be-cua-jo) | Louisa May Alcott | 472 | 77.400₫ |
+| [Truyện cổ Andersen - Tập 1](https://gstar-bookstore.vercel.app/sach/truyen-co-andersen-tap-1) | Hans Christian Andersen | 464 | 79.200₫ |
+| [Một đêm giông bão - Tập 3](https://gstar-bookstore.vercel.app/sach/mot-dem-giong-bao-tap-3) | Yuichi Kimura, Thùy Cốm | 88 | 27.000₫ |
+| [Giamilia - Truyện núi đồi và thảo nguyên](https://gstar-bookstore.vercel.app/sach/giamilia-truyen-nui-doi-va-thao-nguyen) | Chingiz Aitmatov | 464 | 69.300₫ |
+| [Siêu trộm quân tử - Arsène Lupin](https://gstar-bookstore.vercel.app/sach/sieu-trom-quan-tu-arsene-lupin) | Maurice Leblanc, Vincent Mallié | 244 | 144.000₫ |
+| [Những tấm lòng cao cả](https://gstar-bookstore.vercel.app/sach/nhung-tam-long-cao-ca) | Edmondo De Amicis | 388 | 76.500₫ |
+
+#### Văn học Việt Nam, 13 cuốn
+
+<img src="docs/screenshots/sach-van-hoc-viet-nam.webp" alt="Bìa 13 cuốn văn học việt nam" width="100%">
+
+| Sách | Tác giả | Số trang | Giá bán |
+|---|---|:---:|---:|
+| [Võ Quảng - Một đời thơ văn](https://gstar-bookstore.vercel.app/sach/vo-quang-mot-doi-tho-van) | Châu Tấn | 424 | 54.000₫ |
+| [Những anh hùng trẻ tuổi - Chị Sáu ở Côn Đảo](https://gstar-bookstore.vercel.app/sach/nhung-anh-hung-tre-tuoi-chi-sau-o-con-dao) | Lê Quang Vịnh | 60 | 14.000₫ |
+| [Mẹ ơi con muốn bay](https://gstar-bookstore.vercel.app/sach/me-oi-con-muon-bay) | Tống Ngọc Hân | 256 | 27.500₫ |
+| [Truyện kinh dị Việt Nam - Bên đường Thiên Lôi](https://gstar-bookstore.vercel.app/sach/truyen-kinh-di-viet-nam-ben-duong-thien-loi) | Thế Lữ | 220 | 34.000₫ |
+| [Chuyến du hành xanh biếc](https://gstar-bookstore.vercel.app/sach/chuyen-du-hanh-xanh-biec) | Nguyễn Trí | 148 | 16.000₫ |
+| [Người Thăng Long](https://gstar-bookstore.vercel.app/sach/nguoi-thang-long) | Hà Ân | 292 | 60.000₫ |
+| [Trên đồi, mở mắt và mơ](https://gstar-bookstore.vercel.app/sach/tren-doi-mo-mat-va-mo) | Văn Thành Lê | 156 | 70.200₫ |
+| [Đội thiếu niên du kích Đình Bảng](https://gstar-bookstore.vercel.app/sach/doi-thieu-nien-du-kich-dinh-bang) | Xuân Sách | 316 | 58.500₫ |
+| [Những anh hùng trẻ tuổi - Trần Văn Ơn](https://gstar-bookstore.vercel.app/sach/nhung-anh-hung-tre-tuoi-tran-van-on) | Đoàn Giỏi | 120 | 28.800₫ |
+| [Người cập rằng hầm xay lúa](https://gstar-bookstore.vercel.app/sach/nguoi-cap-rang-ham-xay-lua) | Mai Long, Nguyễn Công Hoan | 24 | 22.500₫ |
+| [Tớ tên là Hy Vọng](https://gstar-bookstore.vercel.app/sach/to-ten-la-hy-vong) | Y Ban | 216 | 54.000₫ |
+| [Con chim mất tích](https://gstar-bookstore.vercel.app/sach/con-chim-mat-tich) | Hoàng Kim | 60 | 14.000₫ |
+| [Đại náo nhà ông ngoại](https://gstar-bookstore.vercel.app/sach/dai-nao-nha-ong-ngoai) | Nguyễn Xuân Thuỷ | 236 | 58.500₫ |
+
+#### Manga và comic, 10 cuốn
+
+<img src="docs/screenshots/sach-manga-comic.webp" alt="Bìa 10 cuốn manga và comic" width="100%">
+
+| Sách | Tác giả | Số trang | Giá bán |
+|---|---|:---:|---:|
+| [One Piece Film Strong World - Tập 2](https://gstar-bookstore.vercel.app/sach/one-piece-film-strong-world-tap-2) | Eiichiro Oda | 256 | 69.300₫ |
+| [Naruto - Tập 70](https://gstar-bookstore.vercel.app/sach/naruto-tap-70) | Masashi Kishimoto | 208 | 22.500₫ |
+| [One Piece - Tập 32](https://gstar-bookstore.vercel.app/sach/one-piece-tap-32) | Eiichiro Oda | 216 | 22.500₫ |
+| [Pokemon Special Sun & Moon](https://gstar-bookstore.vercel.app/sach/pokemon-special-sun-moon) | Hidenori Kusaka, Satoshi Yamamoto | 273 | 162.000₫ |
+| [Spy x Family tiểu thuyết - Bức chân dung gia đình](https://gstar-bookstore.vercel.app/sach/spy-x-family-tieu-thuyet-buc-chan-dung-gia-dinh) | Tatsuya Endo, Aya Yajima | 212 | 40.500₫ |
+| [Spy x Family - Tập 5](https://gstar-bookstore.vercel.app/sach/spy-x-family-tap-5) | Tatsuya Endo | 202 | 22.500₫ |
+| [Chú già nuôi mèo ú - Tập 3](https://gstar-bookstore.vercel.app/sach/chu-gia-nuoi-meo-u-tap-3) | Umi Sakurai | 148 | 45.000₫ |
+| [Holmes ở Kyoto - Tập 5](https://gstar-bookstore.vercel.app/sach/holmes-o-kyoto-tap-5) | Mai Mochizuki | 376 | 37.500₫ |
+| [Dragon Ball Anime Comics - Cuộc chiến giữa các vị thần](https://gstar-bookstore.vercel.app/sach/dragon-ball-anime-comics-cuoc-chien-giua-cac-vi-than) | Akira Toriyama | 356 | 108.000₫ |
+| [The Movie Pokémon Koko - Một Khởi Đầu Khác](https://gstar-bookstore.vercel.app/sach/the-movie-pokemon-koko-mot-khoi-dau-khac) | Satoshi Tajiri, Atsuhiro Tomioka, Teruaki Mizuno | 124 | 19.800₫ |
+
+### Mã giảm giá
+
+| Mã | Được giảm | Áp dụng cho | Đơn từ | Số lượt |
+|---|---|---|---:|:---:|
+| `PDBTS27T03` | 10.000₫ | Mọi đơn hàng | 130.000₫ | 500 |
+| `PDBTS04T08` | 50.000₫ | Mọi đơn hàng | 550.000₫ | 100 |
+| `PDBTD14T10` | 10%, tối đa 70.000₫ | Mọi đơn hàng | 300.000₫ | 200 |
+| `PDBMC01T12` | 20.000₫ | Manga và comic | 210.000₫ | 100 |
+| `PDBVN17T10` | Nửa phí giao hàng, tối đa 25.000₫ | Văn học Việt Nam | 150.000₫ | 100 |
+| `PDBNN03T07` | 300.000₫ | Văn học nước ngoài | 900.000₫ | 20 |
+
+### Những phần khác
+
+| Dữ liệu | Chi tiết |
+|---|---|
+| **4 bộ sưu tập** | Đọc cùng con, Kinh điển qua nhiều thế hệ, Sử Việt kể lại, Thế giới manga |
+| **4 combo** | Kinh điển cho cả nhà giảm 15%, Manga cuối tuần giảm 12%, Những anh hùng trẻ tuổi giảm 10%, Zoey và Xá xị giảm 10% |
+| **1 đợt flash sale** | “Đêm sao giá tốt” gồm 8 cuốn, mỗi cuốn 20 suất, mở ngay khi cài và kéo dài 9 ngày |
+| **6 cuốn đọc thử** | Hắc Tuấn Mã, Công chúa nhỏ, Không gia đình, Chuyện rừng xanh, Truyện cổ Andersen, Những tấm lòng cao cả |
+| **3 bài viết** | Thói quen đọc hai mươi phút mỗi tối, Lần đầu đọc manga, Giữ sách bền đẹp trong mùa ẩm |
+| **Tồn kho và giá vốn** | Mỗi đầu sách có 50 cuốn, cộng 10 cuốn từ một phiếu nhập của “Nhà cung cấp mẫu” với giá nhập ước tính khoảng 65% giá bán |
+
+- Đoạn đọc thử được dịch thẳng từ nguyên tác đã hết hạn bảo hộ bản quyền, không phải bản dịch trong sách đang bán. Trang đầu mỗi phần đọc thử có ghi rõ.
+- Báo cáo lãi chỉ đúng sau khi nhập giá vốn thật.
+- Không có khách hàng, đơn hàng hay đánh giá dựng sẵn.
+
 ## Đưa lên Vercel
 
-1. Đăng nhập [vercel.com](https://vercel.com) bằng GitHub, chọn **Add New → Project** và nhập kho mã nguồn này.
-2. Trong dự án, mở **Storage**, tạo cơ sở dữ liệu **Neon** (Postgres) ở vùng Singapore và kết nối với dự án. Vercel tự thêm `DATABASE_URL`.
-3. Bấm **Redeploy**. Bảng dữ liệu và 40 cuốn sách được tạo trong lúc dựng.
-4. Mở `/cai-dat` trên website và tạo tài khoản quản trị ngay, vì ai mở trang này trước cũng có thể tạo.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-pipeline-dark.svg">
+  <img src="docs/screenshots/gstar-pipeline.svg" alt="Mỗi lần đẩy mã, GitHub Actions kiểm tra qua năm bước và Vercel đưa website lên trang thật qua bốn bước. Biểu đồ số ca kiểm thử theo từng phần việc" width="100%">
+</picture>
+
+| Bước | Việc cần làm |
+|:---:|---|
+| **1** | Đăng nhập [vercel.com](https://vercel.com) bằng GitHub, chọn **Add New → Project** và nhập kho mã nguồn này |
+| **2** | Trong dự án, mở **Storage**, tạo cơ sở dữ liệu **Neon** (Postgres) ở vùng Singapore và kết nối với dự án. Vercel tự thêm `DATABASE_URL` |
+| **3** | Bấm **Redeploy**. Bảng dữ liệu và 40 cuốn sách được tạo trong lúc dựng |
+| **4** | Mở `/cai-dat` trên website và tạo tài khoản quản trị ngay, vì ai mở trang này trước cũng có thể tạo |
 
 Từ đó, mỗi lần đẩy mã lên nhánh `main`, website tự cập nhật.
 
@@ -208,14 +424,27 @@ Lệnh khôi phục từ chối ghi lên cơ sở dữ liệu đang có đơn h�
 
 Việc này chỉ chạy khi kho mã nguồn ở chế độ **Private**, vì tệp ở thẻ Actions của kho công khai ai cũng tải được.
 
+## Công nghệ
+
+| Phần | Dùng gì | Để làm gì |
+|---|---|---|
+| **Khung ứng dụng** | Next.js 16, React 19, TypeScript | Trang được dựng ở máy chủ, biểu mẫu gọi thẳng hàm ở máy chủ, chuyển trang có hiệu ứng |
+| **Giao diện** | Tailwind CSS 4, Lucide | Màu sắc, bố cục, biểu tượng. Sách ba chiều làm bằng CSS, không dùng thư viện 3D |
+| **Phông chữ** | Literata, Be Vietnam Pro | Chữ tiếng Việt đủ dấu, có phông tạm khớp số đo để trang không giật |
+| **Dữ liệu** | PostgreSQL, Drizzle ORM, Zod | Bảng, truy vấn có kiểu, kiểm tra dữ liệu gửi lên |
+| **Chạy trên máy** | PGlite | PostgreSQL nhúng, không cần cài đặt |
+| **Ảnh** | sharp, `next/og` | Che bìa sách trong trò chơi, tạo ảnh chia sẻ |
+| **Thư, mã QR, Excel** | Nodemailer, uqr, fflate | Gửi email, vẽ mã QR, đọc tệp `.xlsx` |
+| **Ứng dụng web** | Service Worker, Web Audio | Cài như ứng dụng, trang khi mất mạng, âm thanh phòng đọc |
+| **Kiểm thử** | Vitest, Playwright, axe-core | Nghiệp vụ, thao tác trên Chrome, độ dễ tiếp cận |
+| **Vận hành** | Vercel, Neon, GitHub Actions | Máy chủ và cơ sở dữ liệu ở Singapore, kiểm tra mỗi lần đẩy mã |
+
 ## Kiến trúc
 
-<div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-architecture-dark.svg">
   <img src="docs/screenshots/gstar-architecture.svg" alt="Trình duyệt gọi Next.js trên Vercel qua ba lối đọc, ghi và API. Cả ba dùng chung lớp nghiệp vụ, lớp này làm việc với PostgreSQL, cổng thanh toán, Giao Hàng Nhanh và Google. Các dịch vụ báo kết quả về bằng webhook" width="100%">
 </picture>
-</div>
 
 ```text
 src/
@@ -226,20 +455,19 @@ src/
 ├─ actions/          Xử lý biểu mẫu ở máy chủ
 ├─ components/       Thành phần giao diện và hiệu ứng
 └─ lib/
-   ├─ services/      Nghiệp vụ tài khoản, đơn hàng, kho, vận chuyển, đối soát, đổi trả, trò chơi, kệ sách
+   ├─ services/      Tài khoản, đơn hàng, kho, vận chuyển, đối soát, đổi trả, trò chơi, kệ sách
    ├─ payments/      VNPay, MoMo, ghi nhận kết quả
    ├─ shipping/      Giao Hàng Nhanh
    └─ db/            Bảng, kết nối, dữ liệu ban đầu
 drizzle/             Tệp SQL cập nhật cơ sở dữ liệu
 scripts/             Cập nhật, sao lưu, khôi phục dữ liệu
-tests/               Kiểm thử tự động
+tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duyệt
 .github/workflows/   Kiểm thử mỗi lần đẩy mã, sao lưu hằng tuần
 ```
 
-<details>
-<summary><b>Sơ đồ cơ sở dữ liệu, 53 bảng</b></summary>
+## Cơ sở dữ liệu
 
-Phần bán hàng:
+53 bảng, có khóa ngoại và ràng buộc. Phần bán hàng:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-database-dark.svg">
@@ -253,41 +481,98 @@ Phần vận hành:
   <img src="docs/screenshots/gstar-operations.svg" alt="14 bảng vận hành nối với đơn hàng và sách, cùng danh sách 11 bảng khác" width="100%">
 </picture>
 
-</details>
+| Nhóm | Bảng | Lưu gì |
+|---|---|---|
+| **Tài khoản** | `users` `sessions` `tokens` `addresses` `wishlists` `cart_items` `notifications` `star_events` | Người dùng, phiên đăng nhập, sổ địa chỉ, yêu thích, giỏ hàng, thông báo, sổ cộng trừ sao |
+| **Sách và nội dung** | `books` `categories` `images` `previews` `collections` `collection_books` `posts` | Sách, thể loại, ảnh bìa, trang đọc thử, bộ sưu tập, bài viết |
+| **Khuyến mãi** | `flash_sales` `flash_items` `bundles` `bundle_books` `vouchers` | Đợt flash sale và số suất, combo, mã giảm giá |
+| **Đơn hàng** | `orders` `order_items` `order_events` `payments` `bank_transactions` | Đơn, sách trong đơn với giá lúc mua, lịch sử, giao dịch cổng thanh toán, tiền chuyển khoản |
+| **Giao hàng** | `shipments` `shipment_events` `shipping_quotes` | Vận đơn, từng chặng đường, phí đã hỏi hãng |
+| **Đổi trả** | `returns` `return_items` `return_images` | Yêu cầu, sách trả lại, ảnh khách gửi |
+| **Kho** | `suppliers` `receipts` `receipt_items` `stock_moves` `stock_alerts` | Nhà cung cấp, phiếu nhập, thẻ kho, email chờ báo có hàng |
+| **Phản hồi của khách** | `reviews` `review_images` `review_votes` `questions` `messages` `book_views` | Đánh giá, ảnh, bình chọn, hỏi đáp, góp ý, sách đã xem |
+| **Đọc và chơi** | `readings` `daily_books` `daily_guesses` | Tiến độ đọc, cuốn sách của mỗi ngày, các lượt đoán |
+| **Vận hành** | `audit_logs` `error_logs` `emails` `page_views` `visitors` `search_terms` `rate_limits` `settings` | Nhật ký, lỗi, thư đã gửi, thống kê, giới hạn số lần, cài đặt |
 
-### Đơn hàng được xử lý thế nào
+## Xử lý đơn hàng
 
-- Trình duyệt chỉ gửi mã sách và số lượng. Máy chủ tính giá, phí giao hàng, giảm giá và so với tổng tiền khách đang thấy.
-- Trừ kho, trừ suất flash sale, dùng mã giảm giá và tạo đơn nằm trong một giao dịch có khóa dòng, nên không bán quá số sách trong kho hay quá số suất.
-- Kết quả thanh toán có thể đến hai lần (IPN và trình duyệt). Mỗi giao dịch chỉ được ghi nhận một lần, sau khi kiểm tra chữ ký và số tiền.
-- Đơn VNPay, MoMo chưa trả tự hủy sau 30 phút, đơn chuyển khoản sau 48 giờ. Sách, suất flash sale và lượt dùng mã được trả lại.
-- Tiền về khi đơn đã hủy được đánh dấu **Chờ hoàn tiền**.
-- Mỗi lần tồn kho thay đổi là một dòng thẻ kho, ghi trong cùng giao dịch. Tổng thẻ kho luôn bằng số tồn.
-- Giá vốn được chép vào đơn lúc bán, nên báo cáo cũ không đổi khi giá nhập thay đổi.
-- Tin của hãng vận chuyển lặp lại hoặc đến sai thứ tự không làm đổi kết quả.
-- Sao chỉ được cộng khi đơn giao xong, mỗi đơn một lần. Số sao là tổng của sổ ghi cộng trừ, không phải một con số sửa tay.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-checkout-dark.svg">
+  <img src="docs/screenshots/gstar-checkout.svg" alt="Mười bước từ lúc bấm đặt hàng đến khi có trang cảm ơn. Bốn bước khóa dòng sách, đọc giá, tính lại tiền và tạo đơn nằm trong một giao dịch cơ sở dữ liệu" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-order-dark.svg">
+  <img src="docs/screenshots/gstar-order.svg" alt="Đơn hàng, thanh toán và đổi trả mỗi phần có bốn trạng thái nối nhau. Đơn có thể bị hủy ở ba trạng thái đầu" width="100%">
+</picture>
+
+| Tình huống | Website xử lý thế nào |
+|---|---|
+| Khách sửa giá trong trình duyệt | Máy chủ tính lại giá, phí giao hàng, giảm giá. Khác với tổng tiền khách thấy thì dừng và báo khách kiểm tra |
+| Hai người cùng mua cuốn cuối cùng | Dòng sách được khóa khi đặt hàng, chỉ một người mua được. Suất flash sale và lượt dùng mã cũng vậy |
+| Cổng thanh toán báo kết quả hai lần | Mỗi giao dịch chỉ được ghi nhận một lần, sau khi kiểm tra chữ ký và số tiền |
+| Khách không trả tiền | Đơn VNPay, MoMo tự hủy sau 30 phút, đơn chuyển khoản sau 48 giờ. Sách, suất và lượt dùng mã được trả lại |
+| Tiền về khi đơn đã hủy | Đơn được đánh dấu **Chờ hoàn tiền** và khách nhận email |
+| Giá nhập thay đổi sau khi bán | Giá vốn được chép vào đơn lúc bán, nên báo cáo cũ không đổi |
+| Kiểm tra lại tồn kho | Mỗi lần tồn kho thay đổi là một dòng thẻ kho, ghi trong cùng giao dịch. Tổng thẻ kho luôn bằng số tồn |
+| Tin của hãng vận chuyển lặp lại hoặc đến sai thứ tự | Không làm đổi kết quả |
+| Cộng sao | Chỉ cộng khi đơn giao xong, mỗi đơn một lần. Số sao là tổng của sổ ghi cộng trừ, không phải một con số sửa tay |
 
 ## Bảo mật
 
-- Mật khẩu băm bằng scrypt. Phiên đăng nhập và liên kết đặt lại mật khẩu chỉ lưu dạng băm.
-- Xác thực hai lớp theo RFC 6238, kèm 8 mã dự phòng. Mỗi mã chỉ dùng được một lần.
-- Tạm khóa đăng nhập sau 5 lần sai. Giới hạn số lần đăng ký, đặt hàng, tra cứu, gửi góp ý.
-- Cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Có Content-Security-Policy.
-- Quyền của quản trị viên và nhân viên được kiểm tra ở máy chủ cho từng trang, từng thao tác, và được ghi nhật ký.
-- Webhook thanh toán và vận chuyển phải đúng chữ ký hoặc khóa riêng.
-- Thống kê truy cập không dùng cookie, khách được đếm bằng mã băm đổi mỗi ngày.
-- Đơn của khách vãng lai cần khóa ngẫu nhiên trong liên kết hoặc đúng cặp mã đơn và email.
-- Ảnh tải lên được kiểm tra theo nội dung thật của tệp, tối đa 2 MB.
+| Nguy cơ | Cách phòng |
+|---|---|
+| **Lộ mật khẩu** | Mật khẩu băm bằng scrypt. Phiên đăng nhập và liên kết đặt lại mật khẩu chỉ lưu dạng băm |
+| **Kẻ khác biết mật khẩu** | Xác thực hai lớp theo RFC 6238, kèm 8 mã dự phòng. Mỗi mã chỉ dùng được một lần |
+| **Đánh cắp phiên, chèn mã độc** | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Có Content-Security-Policy |
+| **Vượt quyền** | Quyền được kiểm tra ở máy chủ cho từng trang, từng thao tác, và được ghi nhật ký |
+| **Giả tin báo đã trả tiền** | Webhook thanh toán và vận chuyển phải đúng chữ ký hoặc khóa riêng |
+| **Xem trộm đơn của khách vãng lai** | Cần khóa ngẫu nhiên trong liên kết hoặc đúng cặp mã đơn và email |
+| **Tải tệp độc hại lên** | Ảnh được kiểm tra theo nội dung thật của tệp, tối đa 2 MB |
+| **Theo dõi người dùng** | Thống kê truy cập không dùng cookie, khách được đếm bằng mã băm đổi mỗi ngày |
+
+Giới hạn số lần thử, tính theo địa chỉ mạng hoặc tài khoản:
+
+| Thao tác | Tối đa | Trong |
+|---|:---:|:---:|
+| Đăng nhập sai một tài khoản | 5 lần | 5 phút |
+| Nhập mã xác thực hai lớp | 6 lần | 10 phút |
+| Đăng ký | 10 lần | 1 giờ |
+| Xin đặt lại mật khẩu cho một email | 3 lần | 1 giờ |
+| Đặt hàng | 20 đơn | 1 giờ |
+| Tra cứu đơn | 10 lần | 10 phút |
+| Gửi góp ý | 5 lần | 1 giờ |
+| Đặt câu hỏi về sách | 6 câu | 1 giờ |
+
+## Tốc độ
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-speed-dark.svg">
+  <img src="docs/screenshots/gstar-speed.svg" alt="Điểm tốc độ trên điện thoại: trang chủ từ 69 lên 92, danh mục từ 91 lên 97, chi tiết sách từ 89 lên 93, tường sách 99" width="100%">
+</picture>
+
+| Trang | Điện thoại | Máy tính | Dễ tiếp cận | Thực hành tốt | SEO |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Trang chủ | 92 | 100 | 100 | 100 | 100 |
+| Danh mục sách | 97 | 100 | 100 | 100 | 100 |
+| Chi tiết sách | 93 | 100 | 100 | 100 | 100 |
+| Tường sách | 99 | 100 | 100 | 100 | 100 |
+
+Mỗi trang đo một lần trên trang thật ngày 24/12/2026. Điểm có thể lệch vài đơn vị giữa các lần đo.
+
+Trang nhanh hơn nhờ ảnh bìa có bản nhỏ cho điện thoại, phông chữ chỉ tải phần cần dùng, khối nặng ở dưới chỉ dựng khi khách sắp cuộn tới, tuyết và bụi sao chỉ chạy khi trình duyệt rảnh.
 
 ## Kiểm thử
 
-`npm test` chạy 70 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay, MoMo và SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, trò đoán sách, kệ sách, sao lưu rồi khôi phục. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
+| Lớp | Lệnh | Kiểm tra gì |
+|---|---|---|
+| **Kiểu và quy tắc mã** | `npm run typecheck`, `npm run lint` | Sai kiểu dữ liệu, lỗi thường gặp của React |
+| **Nghiệp vụ, 70 ca** | `npm test` | Chữ ký VNPay, MoMo, SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, trò đoán sách, kệ sách, sao lưu rồi khôi phục. Chạy trên PostgreSQL thật |
+| **Nhiều người cùng lúc** | nằm trong `npm test` | 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale, bấm hoàn tiền nhiều lần |
+| **Trên Chrome, 17 ca** | `npm run test:trinh-duyet` | Mua sách, đăng ký, tường sách, đoán sách, bảng lệnh, độ dễ tiếp cận và bề rộng của 10 trang chính |
+| **Trước khi phát hành** | chạy tay | 257 bước của khách, nhân viên và quản trị viên. 74 trang quét bằng axe-core ở cả giao diện sáng và tối, từ 320 px đến 1440 px |
 
-`npm run test:trinh-duyet` mở bản đã đóng gói trên Chrome với cơ sở dữ liệu tạm. 17 ca gồm mua sách, đăng ký, tường sách, đoán sách, bảng lệnh, độ dễ tiếp cận và bề rộng của 10 trang chính.
-
-GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 70 ca nghiệp vụ, dựng thử website rồi 17 ca trên trình duyệt mỗi lần đẩy mã lên `main`.
-
-Trước khi phát hành bản này, quy trình đầy đủ của khách, nhân viên và quản trị viên được chạy trên Chrome (257 bước, 24/12/2026). 74 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
+GitHub Actions tự chạy bốn lớp đầu mỗi lần đẩy mã lên `main`.
 
 VNPay, MoMo, SePay, Giao Hàng Nhanh, Google và dịch vụ AI được kiểm thử trên máy chủ giả lập dựng theo tài liệu của từng bên. **Chưa có lần nào chạy qua hệ thống thật**, vì mỗi dịch vụ cần khóa của tài khoản riêng.
 
@@ -304,5 +589,5 @@ Báo cáo đề tài: [`docs/BaoCao_GSTAR_Bookstore.docx`](docs/BaoCao_GSTAR_Boo
 
 ## Tác giả
 
-**Nguyễn Lê Nguyên Khánh**
+**Nguyễn Lê Nguyên Khánh**<br>
 GitHub: [@Khanhnlenguyen](https://github.com/Khanhnlenguyen)
