@@ -187,7 +187,7 @@ Mỗi chức năng tự bật khi có đủ khóa. Khai báo trong **Settings �
 | **VNPay** | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Mã thử miễn phí tại [sandbox.vnpayment.vn/devreg](https://sandbox.vnpayment.vn/devreg) | Ẩn VNPay |
 | **MoMo** | `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` | [business.momo.vn](https://business.momo.vn) | Ẩn MoMo |
 | **AI cho Sao Nhỏ** | `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | Dịch vụ có giao diện chat/completions | Trả lời theo luật có sẵn |
-| **Tác vụ hằng ngày** | `CRON_SECRET` | Một chuỗi ngẫu nhiên dài | Vẫn chạy, nhưng ai cũng gọi được |
+| **Tác vụ hằng ngày** | `CRON_SECRET` | Một chuỗi ngẫu nhiên dài | Vẫn chạy, nhưng tối đa một lần mỗi 10 phút |
 
 - Khi không khai báo gì thêm, VNPay và MoMo chạy ở **môi trường thử**, không trừ tiền thật. Để nhận tiền thật cần hợp đồng với cổng thanh toán, sau đó điền `VNPAY_URL` hoặc `MOMO_ENDPOINT`.
 - Danh sách đầy đủ có trong [`.env.example`](.env.example). Không đưa khóa thật lên GitHub.
@@ -283,9 +283,9 @@ Phần vận hành:
 
 `npm test` chạy 70 ca kiểm thử nghiệp vụ trên PostgreSQL, gồm chữ ký VNPay, MoMo và SePay, tiền về muộn, combo, giá vốn, đổi trả, xác thực hai lớp, trò đoán sách, kệ sách, sao lưu rồi khôi phục. Các ca tranh chấp mở nhiều kết nối cùng lúc: 12 khách mua 3 cuốn cuối cùng, 10 khách tranh 4 suất flash sale.
 
-`npm run test:trinh-duyet` mở bản đã đóng gói trên Chrome với cơ sở dữ liệu tạm. 16 ca gồm mua sách, đăng ký, tường sách, đoán sách, bảng lệnh, độ dễ tiếp cận và bề rộng của 10 trang chính.
+`npm run test:trinh-duyet` mở bản đã đóng gói trên Chrome với cơ sở dữ liệu tạm. 17 ca gồm mua sách, đăng ký, tường sách, đoán sách, bảng lệnh, độ dễ tiếp cận và bề rộng của 10 trang chính.
 
-GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 70 ca nghiệp vụ, dựng thử website rồi 16 ca trên trình duyệt mỗi lần đẩy mã lên `main`.
+GitHub Actions chạy kiểm tra kiểu dữ liệu, quy tắc viết mã, 70 ca nghiệp vụ, dựng thử website rồi 17 ca trên trình duyệt mỗi lần đẩy mã lên `main`.
 
 Trước khi phát hành bản này, quy trình đầy đủ của khách, nhân viên và quản trị viên được chạy trên Chrome (257 bước, 24/12/2026). 74 trang được quét bằng axe-core ở cả giao diện sáng và tối theo WCAG 2.1 AA, và kiểm tra không tràn ngang từ 320 px đến 1440 px.
 

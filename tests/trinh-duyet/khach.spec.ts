@@ -79,6 +79,11 @@ test('đoán sách không để lộ đáp án', async ({ page }) => {
   await expect(page.locator('#doan-loi')).toContainText('Không có cuốn nào khớp');
 });
 
+test('tác vụ hằng ngày không chạy liên tục khi chưa có khóa', async ({ request }) => {
+  expect((await request.get('/api/cron')).status()).toBe(200);
+  expect((await request.get('/api/cron')).status()).toBe(429);
+});
+
 test('bảng lệnh Ctrl K đi tới trang cần mở', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.keyboard.press('Control+k');

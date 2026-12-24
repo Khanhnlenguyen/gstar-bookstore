@@ -20,6 +20,6 @@ export default defineConfig({
     url: `http://localhost:${port}/sitemap.xml`,
     timeout: 120_000,
     // Cơ sở dữ liệu tạm, không đụng tới dữ liệu đang phát triển
-    env: { DATABASE_URL: '', POSTGRES_URL: '', PGLITE_DIR: path.join(os.tmpdir(), `gstar-${process.pid}`) },
+    env: { DATABASE_URL: '', POSTGRES_URL: '', CRON_SECRET: '', PGLITE_DIR: path.join(os.tmpdir(), `gstar-${process.pid}`) },
   },
 });

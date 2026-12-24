@@ -51,8 +51,8 @@ export function Assistant({ smart }: { smart: boolean }) {
     return () => { clearTimeout(load); clearTimeout(timer); };
   }, []);
   useEffect(() => {
-    // Màn hình đầu của trang chủ trên điện thoại vừa đủ chỗ cho hai nút chính, Sao Nhỏ ló ra khi khách bắt đầu cuộn
-    const check = () => { if (corner.current) corner.current.dataset.on = String(path !== '/' || window.scrollY > 160); };
+    // Trên điện thoại, Sao Nhỏ nhường chỗ cho hai nút đầu trang chủ và cho ô đoán sách
+    const check = () => { if (corner.current) corner.current.dataset.on = String(path === '/' ? window.scrollY > 160 : path !== '/doan-sach'); };
     check();
     window.addEventListener('scroll', check, { passive: true });
     return () => window.removeEventListener('scroll', check);
@@ -77,7 +77,7 @@ export function Assistant({ smart }: { smart: boolean }) {
   return (
     <div className="no-print">
       {!open && (
-        <div ref={corner} data-on={path !== '/'} className="fixed right-4 bottom-20 z-30 flex items-center gap-3 transition duration-300 max-md:data-[on=false]:invisible max-md:data-[on=false]:translate-y-6 max-md:data-[on=false]:opacity-0 md:bottom-6">
+        <div ref={corner} data-on={path !== '/' && path !== '/doan-sach'} className="fixed right-4 bottom-20 z-30 flex items-center gap-3 transition duration-300 max-md:data-[on=false]:invisible max-md:data-[on=false]:translate-y-6 max-md:data-[on=false]:opacity-0 md:bottom-6">
           {hint && <p className="animate-hien-len rounded-3xl rounded-br-md bg-card px-4 py-3 text-sm font-medium shadow-2xl ring-1 ring-line">Cần tìm sách? Hỏi mình nhé!</p>}
           <button ref={opener} type="button" onClick={() => { setOpen(true); setHint(false); }} aria-label="Hỏi trợ lý sách Sao Nhỏ" className="group grid size-14 place-items-center rounded-full bg-night md:size-16 shadow-xl ring-2 ring-star transition-transform duration-300 hover:scale-110"><Mascot className="size-10 transition-transform duration-500 md:size-12 group-hover:rotate-[18deg]" /></button>
         </div>
