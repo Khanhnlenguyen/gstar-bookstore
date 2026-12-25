@@ -467,32 +467,111 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ## Cơ sở dữ liệu
 
-53 bảng, có khóa ngoại và ràng buộc. Phần bán hàng:
+53 bảng, 358 cột và 55 quan hệ khóa ngoại. Sơ đồ được vẽ bằng [Visual Paradigm Online](https://online.visual-paradigm.com) theo đúng cấu trúc trong [`schema.ts`](src/lib/db/schema.ts). Bấm vào hình để xem cỡ lớn.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-database-dark.svg">
-  <img src="docs/screenshots/gstar-database.svg" alt="11 bảng chính của luồng mua hàng, quan hệ khóa ngoại và danh sách 17 bảng khác" width="100%">
-</picture>
+[<img src="docs/csdl/tong-the.png" alt="Sơ đồ ERD tổng thể: 53 bảng chia thành 8 nhóm đánh số, nối bằng 55 quan hệ, phía dưới là 18 danh sách giá trị trạng thái" width="100%">](docs/csdl/tong-the.png)
 
-Phần vận hành:
+| Ký hiệu | Nghĩa |
+|:---:|---|
+| `+` chữ đậm | Khóa chính |
+| `#` chữ nghiêng | Khóa ngoại |
+| Một vạch | Đúng một dòng |
+| Vòng tròn và một vạch | Không hoặc một dòng |
+| Vòng tròn và chân chim | Không hoặc nhiều dòng |
+| Đường liền | Khóa ngoại nằm trong khóa chính của bảng con |
+| Đường đứt | Khóa ngoại thường |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-operations-dark.svg">
-  <img src="docs/screenshots/gstar-operations.svg" alt="14 bảng vận hành nối với đơn hàng và sách, cùng danh sách 11 bảng khác" width="100%">
-</picture>
+### Nhóm 1: Tài khoản
 
-| Nhóm | Bảng | Lưu gì |
-|---|---|---|
-| **Tài khoản** | `users` `sessions` `tokens` `addresses` `wishlists` `cart_items` `notifications` `star_events` | Người dùng, phiên đăng nhập, sổ địa chỉ, yêu thích, giỏ hàng, thông báo, sổ cộng trừ sao |
-| **Sách và nội dung** | `books` `categories` `images` `previews` `collections` `collection_books` `posts` | Sách, thể loại, ảnh bìa, trang đọc thử, bộ sưu tập, bài viết |
-| **Khuyến mãi** | `flash_sales` `flash_items` `bundles` `bundle_books` `vouchers` | Đợt flash sale và số suất, combo, mã giảm giá |
-| **Đơn hàng** | `orders` `order_items` `order_events` `payments` `bank_transactions` | Đơn, sách trong đơn với giá lúc mua, lịch sử, giao dịch cổng thanh toán, tiền chuyển khoản |
-| **Giao hàng** | `shipments` `shipment_events` `shipping_quotes` | Vận đơn, từng chặng đường, phí đã hỏi hãng |
-| **Đổi trả** | `returns` `return_items` `return_images` | Yêu cầu, sách trả lại, ảnh khách gửi |
-| **Kho** | `suppliers` `receipts` `receipt_items` `stock_moves` `stock_alerts` | Nhà cung cấp, phiếu nhập, thẻ kho, email chờ báo có hàng |
-| **Phản hồi của khách** | `reviews` `review_images` `review_votes` `questions` `messages` `book_views` | Đánh giá, ảnh, bình chọn, hỏi đáp, góp ý, sách đã xem |
-| **Đọc và chơi** | `readings` `daily_books` `daily_guesses` | Tiến độ đọc, cuốn sách của mỗi ngày, các lượt đoán |
-| **Vận hành** | `audit_logs` `error_logs` `emails` `page_views` `visitors` `search_terms` `rate_limits` `settings` | Nhật ký, lỗi, thư đã gửi, thống kê, giới hạn số lần, cài đặt |
+[<img src="docs/csdl/1-tai-khoan.png" alt="Sơ đồ ERD nhóm Tài khoản: users nối với sessions, tokens, addresses, notifications, wishlists, cart_items, star_events" width="100%">](docs/csdl/1-tai-khoan.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `users` | Khách, nhân viên và quản trị viên, kèm quyền và thiết lập xác thực hai lớp |
+| `sessions` | Phiên đăng nhập, chỉ lưu dạng băm |
+| `tokens` | Liên kết xác thực email, đặt lại mật khẩu và bước đăng nhập thứ hai |
+| `addresses` | Sổ địa chỉ nhận hàng |
+| `wishlists` | Sách yêu thích |
+| `cart_items` | Giỏ hàng của thành viên |
+| `star_events` | Sổ cộng trừ sao thưởng, mỗi dòng một lần thay đổi |
+| `notifications` | Thông báo trong tài khoản |
+
+### Nhóm 2 và 3: Sách, nội dung và khuyến mãi
+
+[<img src="docs/csdl/2-3-sach-va-khuyen-mai.png" alt="Sơ đồ ERD nhóm Sách, nội dung và nhóm Khuyến mãi, bảng books nối với previews, collection_books, flash_items, bundle_books" width="100%">](docs/csdl/2-3-sach-va-khuyen-mai.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `categories` | Thể loại sách |
+| `books` | Sách, giá bán, giá vốn, tồn kho, ngày phát hành |
+| `images` | Ảnh bìa do quản trị viên tải lên |
+| `previews` | Từng trang đọc thử |
+| `collections`, `collection_books` | Bộ sưu tập và sách trong bộ |
+| `posts` | Bài viết trong góc đọc sách |
+| `flash_sales`, `flash_items` | Đợt flash sale, giá, số suất và số đã bán của từng cuốn |
+| `bundles`, `bundle_books` | Combo, phần trăm giảm và sách trong combo |
+| `vouchers` | Mã giảm giá, điều kiện và số lượt đã dùng. Mã đổi bằng sao gắn với một tài khoản |
+
+### Nhóm 4 và 5: Đơn hàng, thanh toán, giao hàng và đổi trả
+
+[<img src="docs/csdl/4-5-don-hang-va-doi-tra.png" alt="Sơ đồ ERD nhóm Đơn hàng và nhóm Đổi trả, bảng orders nối với order_items, payments, bank_transactions, shipments, returns" width="100%">](docs/csdl/4-5-don-hang-va-doi-tra.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `orders` | Đơn hàng, người nhận, các khoản tiền, trạng thái đơn và thanh toán |
+| `order_items` | Sách trong đơn. Tên, giá bán, giá vốn được chép lại lúc mua |
+| `order_events` | Nhật ký từng thay đổi của đơn |
+| `payments` | Mỗi lần khách sang VNPay hoặc MoMo là một dòng |
+| `bank_transactions` | Tiền vào tài khoản do SePay báo về và kết quả khớp đơn |
+| `shipments`, `shipment_events` | Vận đơn, mỗi đơn hàng tối đa một, và từng chặng đường |
+| `shipping_quotes` | Phí giao đã hỏi hãng vận chuyển |
+| `returns` | Yêu cầu đổi trả, lý do, số tiền hoàn |
+| `return_items`, `return_images` | Sách trả lại và ảnh khách gửi |
+
+### Nhóm 6: Kho hàng
+
+[<img src="docs/csdl/6-kho-hang.png" alt="Sơ đồ ERD nhóm Kho hàng: suppliers, receipts, receipt_items, stock_moves, stock_alerts" width="100%">](docs/csdl/6-kho-hang.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `suppliers` | Nhà cung cấp |
+| `receipts`, `receipt_items` | Phiếu nhập, số lượng và giá nhập từng cuốn |
+| `stock_moves` | Thẻ kho, mỗi lần tồn kho thay đổi là một dòng |
+| `stock_alerts` | Email chờ báo khi sách có hàng trở lại |
+
+### Nhóm 7: Phản hồi, đọc sách và trò chơi
+
+[<img src="docs/csdl/7-phan-hoi-doc-sach.png" alt="Sơ đồ ERD nhóm Phản hồi, đọc sách và trò chơi: reviews, questions, readings, book_views nối với users và books" width="100%">](docs/csdl/7-phan-hoi-doc-sach.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `reviews` | Đánh giá, mỗi người một lần cho mỗi cuốn |
+| `review_images`, `review_votes` | Ảnh kèm đánh giá và bình chọn hữu ích |
+| `questions` | Câu hỏi về sách và câu trả lời của nhà sách |
+| `messages` | Góp ý gửi từ trang liên hệ và câu trả lời |
+| `book_views` | Sách thành viên đã xem, dùng để gợi ý |
+| `readings` | Kệ sách cá nhân: trạng thái, trang đang đọc, ngày bắt đầu, ngày xong |
+| `daily_books`, `daily_guesses` | Cuốn sách của mỗi ngày trong trò đoán sách và các lượt đoán |
+
+### Nhóm 8: Vận hành
+
+[<img src="docs/csdl/8-van-hanh.png" alt="Sơ đồ ERD nhóm Vận hành: audit_logs, error_logs, emails, page_views, visitors, search_terms, rate_limits, settings" width="100%">](docs/csdl/8-van-hanh.png)
+
+| Bảng | Lưu gì |
+|---|---|
+| `audit_logs` | Nhật ký thao tác của nhân viên và quản trị viên |
+| `error_logs` | Lỗi của website, gộp các lỗi giống nhau |
+| `emails` | Nhật ký gửi thư: người nhận, tiêu đề, kết quả |
+| `page_views`, `visitors` | Lượt xem trang và số khách trong ngày |
+| `search_terms` | Từ khóa khách tìm và số kết quả |
+| `rate_limits` | Số lần thử của các thao tác nhạy cảm |
+| `settings` | Cài đặt cửa hàng |
+
+### Sửa sơ đồ
+
+1. Mở [một trang ERD trống](https://online.visual-paradigm.com/app/diagrams/#diagram:proj=0&type=ERDiagram) trên Visual Paradigm Online.
+2. Mở tệp cần sửa trong [`docs/csdl/nguon`](docs/csdl/nguon), chép toàn bộ nội dung.
+3. Bấm vào vùng vẽ rồi nhấn <kbd>Ctrl</kbd> <kbd>V</kbd>. Bảng, cột và đường nối hiện ra như hình ở trên và sửa được từng phần.
 
 ## Xử lý đơn hàng
 
