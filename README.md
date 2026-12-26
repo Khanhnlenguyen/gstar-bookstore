@@ -66,10 +66,7 @@ Dịp Giáng sinh, trang chủ có cây thông xếp bằng sách trong kho. Run
 
 ## Hành trình mua sách
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-journey-dark.svg">
-  <img src="docs/screenshots/gstar-journey.svg" alt="Tám chặng: khám phá, xem sách, giỏ hàng, đặt hàng, thanh toán, nhận sách, đổi trả và đánh giá, đọc và quay lại" width="100%">
-</picture>
+<img src="docs/so-do/hanh-trinh-mua-sach.svg" alt="Tám bước bằng ảnh chụp thật: tìm sách, xem sách, bỏ vào giỏ, đặt hàng, thanh toán, nhận sách, đổi trả và đánh giá, đọc sách rồi quay lại mua tiếp" width="100%">
 
 ## Tính năng
 
@@ -97,10 +94,25 @@ Dịp Giáng sinh, trang chủ có cây thông xếp bằng sách trong kho. Run
 
 ### Sao thưởng
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-stars-dark.svg">
-  <img src="docs/screenshots/gstar-stars.svg" alt="Ba hạng Sao Mai, Sao Hôm, Bắc Đẩu; số sao nhận khi điểm danh bảy ngày và khi đoán sách; ba món quà đổi bằng 150, 300 và 650 sao" width="100%">
-</picture>
+Mỗi 1.000₫ tiền sách đã nhận được 1 sao, mỗi đánh giá được 20 sao. Hạng thành viên xét theo tiền sách đã nhận trong 12 tháng.
+
+| Hạng | Tiền sách trong 12 tháng | Tốc độ tích sao |
+|---|---:|:---:|
+| Sao Mai | từ 0₫ | × 1 |
+| Sao Hôm | từ 500.000₫ | × 1,25 |
+| Bắc Đẩu | từ 2.000.000₫ | × 1,5 |
+
+Điểm danh và chơi đoán sách cũng được cộng sao. Nghỉ một ngày thì chuỗi điểm danh tính lại từ đầu.
+
+<img src="docs/bieu-do/sao-thuong.png" alt="Hai biểu đồ cột: điểm danh bảy ngày nhận 5, 5, 10, 10, 15, 15, 30 sao; đoán đúng sách ở lượt thứ nhất đến thứ sáu nhận 20, 15, 12, 10, 8, 5 sao" width="100%">
+
+| Đổi | Nhận được | Đơn từ |
+|:---:|---|---:|
+| 150 sao | Giảm 10.000₫ | 50.000₫ |
+| 300 sao | Miễn phí giao hàng | 100.000₫ |
+| 650 sao | Giảm 50.000₫ | 200.000₫ |
+
+Mã đổi được dùng trong 30 ngày.
 
 ### Quản trị viên và nhân viên
 
@@ -277,10 +289,7 @@ Khi chưa cấu hình email, nội dung thư hiện trong cửa sổ dòng lện
 
 ## Dữ liệu mẫu
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-sample-dark.svg">
-  <img src="docs/screenshots/gstar-sample.svg" alt="40 cuốn sách gồm 17 cuốn văn học nước ngoài, 13 cuốn văn học Việt Nam, 10 cuốn manga và comic, vẽ thành gáy sách trên ba kệ, kèm danh sách dữ liệu mẫu khác" width="100%">
-</picture>
+<img src="docs/bieu-do/du-lieu-mau.png" alt="Ba biểu đồ về 40 cuốn sách: 17 cuốn nước ngoài, 13 cuốn Việt Nam, 10 cuốn manga; phân bố số trang; giá bán theo thể loại" width="100%">
 
 ### Sách theo thể loại
 
@@ -375,10 +384,7 @@ Bấm vào tên sách để mở trang thật. Giá dưới đây chưa tính fl
 
 ## Đưa lên Vercel
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-pipeline-dark.svg">
-  <img src="docs/screenshots/gstar-pipeline.svg" alt="Mỗi lần đẩy mã, GitHub Actions kiểm tra qua năm bước và Vercel đưa website lên trang thật qua bốn bước. Biểu đồ số ca kiểm thử theo từng phần việc" width="100%">
-</picture>
+<img src="docs/so-do/dua-len-trang-that.svg" alt="Đẩy mã lên nhánh main thì GitHub Actions kiểm tra qua năm bước, cùng lúc Vercel đưa website lên trang thật qua bốn bước" width="100%">
 
 | Bước | Việc cần làm |
 |:---:|---|
@@ -441,10 +447,20 @@ Việc này chỉ chạy khi kho mã nguồn ở chế độ **Private**, vì t�
 
 ## Kiến trúc
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-architecture-dark.svg">
-  <img src="docs/screenshots/gstar-architecture.svg" alt="Trình duyệt gọi Next.js trên Vercel qua ba lối đọc, ghi và API. Cả ba dùng chung lớp nghiệp vụ, lớp này làm việc với PostgreSQL, cổng thanh toán, Giao Hàng Nhanh và Google. Các dịch vụ báo kết quả về bằng webhook" width="100%">
-</picture>
+<img src="docs/so-do/kien-truc.svg" alt="Trình duyệt gọi Next.js trên Vercel qua Server Components, Server Actions và Route Handlers. Cả ba gọi xuống lớp nghiệp vụ, lớp này làm việc với PostgreSQL, thanh toán, vận chuyển và email" width="100%">
+
+Các số trong hình là đường đi của một đơn hàng:
+
+1. Khách bấm đặt hàng, biểu mẫu được gửi đến Server Actions.
+2. Server Actions kiểm tra dữ liệu và quyền rồi gọi lớp nghiệp vụ.
+3. Lớp nghiệp vụ tính lại giá, trừ kho và tạo đơn trong PostgreSQL.
+4. Lớp nghiệp vụ tạo địa chỉ trả tiền đã ký để chuyển khách sang cổng thanh toán.
+5. Khách trả tiền xong, cổng thanh toán báo kết quả về bằng webhook.
+6. Route Handlers chuyển tin cho lớp nghiệp vụ kiểm tra chữ ký, số tiền rồi ghi vào đơn.
+7. Nhân viên bàn giao sách, lớp nghiệp vụ tạo vận đơn bên Giao Hàng Nhanh.
+8. Hãng báo từng chặng về, đơn hàng tự đổi trạng thái.
+9. Mỗi lần đơn đổi trạng thái, khách nhận được email.
+10. Khách mở trang đơn hàng để xem gói sách đang ở đâu.
 
 ```text
 src/
@@ -462,28 +478,30 @@ src/
 drizzle/             Tệp SQL cập nhật cơ sở dữ liệu
 scripts/             Cập nhật, sao lưu, khôi phục dữ liệu
 tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duyệt
+docs/                Sơ đồ, biểu đồ và ảnh chụp trong README
 .github/workflows/   Kiểm thử mỗi lần đẩy mã, sao lưu hằng tuần
 ```
 
 ## Cơ sở dữ liệu
 
-53 bảng, 358 cột và 55 quan hệ khóa ngoại. Sơ đồ được vẽ bằng [Visual Paradigm Online](https://online.visual-paradigm.com) theo đúng cấu trúc trong [`schema.ts`](src/lib/db/schema.ts). Bấm vào hình để xem cỡ lớn.
+53 bảng, 358 cột và 55 quan hệ khóa ngoại. Sơ đồ vẽ theo đúng cấu trúc trong [`schema.ts`](src/lib/db/schema.ts). Bấm vào hình để xem cỡ lớn.
 
-[<img src="docs/csdl/tong-the.png" alt="Sơ đồ ERD tổng thể: 53 bảng chia thành 8 nhóm đánh số, nối bằng 55 quan hệ, phía dưới là 18 danh sách giá trị trạng thái" width="100%">](docs/csdl/tong-the.png)
+[<img src="docs/so-do/tong-the.png" alt="Sơ đồ ERD tổng thể: 53 bảng chia thành 8 nhóm đánh số, nối bằng 55 quan hệ, phía dưới là 18 danh sách giá trị trạng thái" width="100%">](docs/so-do/tong-the.png)
 
 | Ký hiệu | Nghĩa |
 |:---:|---|
-| `+` chữ đậm | Khóa chính |
-| `#` chữ nghiêng | Khóa ngoại |
-| Một vạch | Đúng một dòng |
+| PK | Khóa chính |
+| FK | Khóa ngoại |
+| Hai vạch | Đúng một dòng |
 | Vòng tròn và một vạch | Không hoặc một dòng |
 | Vòng tròn và chân chim | Không hoặc nhiều dòng |
 | Đường liền | Khóa ngoại nằm trong khóa chính của bảng con |
 | Đường đứt | Khóa ngoại thường |
+| Bảng viền đứt | Bảng của nhóm khác, chỉ ghi vài cột để thấy mối nối |
 
 ### Nhóm 1: Tài khoản
 
-[<img src="docs/csdl/1-tai-khoan.png" alt="Sơ đồ ERD nhóm Tài khoản: users nối với sessions, tokens, addresses, notifications, wishlists, cart_items, star_events" width="100%">](docs/csdl/1-tai-khoan.png)
+[<img src="docs/so-do/1-tai-khoan.png" alt="Sơ đồ ERD nhóm Tài khoản: users nối với sessions, tokens, addresses, notifications, wishlists, cart_items, star_events" width="100%">](docs/so-do/1-tai-khoan.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -498,7 +516,7 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ### Nhóm 2 và 3: Sách, nội dung và khuyến mãi
 
-[<img src="docs/csdl/2-3-sach-va-khuyen-mai.png" alt="Sơ đồ ERD nhóm Sách, nội dung và nhóm Khuyến mãi, bảng books nối với previews, collection_books, flash_items, bundle_books" width="100%">](docs/csdl/2-3-sach-va-khuyen-mai.png)
+[<img src="docs/so-do/2-3-sach-va-khuyen-mai.png" alt="Sơ đồ ERD nhóm Sách, nội dung và nhóm Khuyến mãi, bảng books nối với previews, collection_books, flash_items, bundle_books" width="100%">](docs/so-do/2-3-sach-va-khuyen-mai.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -514,7 +532,7 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ### Nhóm 4 và 5: Đơn hàng, thanh toán, giao hàng và đổi trả
 
-[<img src="docs/csdl/4-5-don-hang-va-doi-tra.png" alt="Sơ đồ ERD nhóm Đơn hàng và nhóm Đổi trả, bảng orders nối với order_items, payments, bank_transactions, shipments, returns" width="100%">](docs/csdl/4-5-don-hang-va-doi-tra.png)
+[<img src="docs/so-do/4-5-don-hang-va-doi-tra.png" alt="Sơ đồ ERD nhóm Đơn hàng và nhóm Đổi trả, bảng orders nối với order_items, payments, bank_transactions, shipments, returns" width="100%">](docs/so-do/4-5-don-hang-va-doi-tra.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -530,7 +548,7 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ### Nhóm 6: Kho hàng
 
-[<img src="docs/csdl/6-kho-hang.png" alt="Sơ đồ ERD nhóm Kho hàng: suppliers, receipts, receipt_items, stock_moves, stock_alerts" width="100%">](docs/csdl/6-kho-hang.png)
+[<img src="docs/so-do/6-kho-hang.png" alt="Sơ đồ ERD nhóm Kho hàng: suppliers, receipts, receipt_items, stock_moves, stock_alerts" width="100%">](docs/so-do/6-kho-hang.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -541,7 +559,7 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ### Nhóm 7: Phản hồi, đọc sách và trò chơi
 
-[<img src="docs/csdl/7-phan-hoi-doc-sach.png" alt="Sơ đồ ERD nhóm Phản hồi, đọc sách và trò chơi: reviews, questions, readings, book_views nối với users và books" width="100%">](docs/csdl/7-phan-hoi-doc-sach.png)
+[<img src="docs/so-do/7-phan-hoi-doc-sach.png" alt="Sơ đồ ERD nhóm Phản hồi, đọc sách và trò chơi: reviews, questions, readings, book_views nối với users và books" width="100%">](docs/so-do/7-phan-hoi-doc-sach.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -555,7 +573,7 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 
 ### Nhóm 8: Vận hành
 
-[<img src="docs/csdl/8-van-hanh.png" alt="Sơ đồ ERD nhóm Vận hành: audit_logs, error_logs, emails, page_views, visitors, search_terms, rate_limits, settings" width="100%">](docs/csdl/8-van-hanh.png)
+[<img src="docs/so-do/8-van-hanh.png" alt="Sơ đồ ERD nhóm Vận hành: audit_logs, error_logs, emails, page_views, visitors, search_terms, rate_limits, settings" width="100%">](docs/so-do/8-van-hanh.png)
 
 | Bảng | Lưu gì |
 |---|---|
@@ -567,23 +585,13 @@ tests/               Kiểm thử nghiệp vụ, kiểm thử trên trình duy�
 | `rate_limits` | Số lần thử của các thao tác nhạy cảm |
 | `settings` | Cài đặt cửa hàng |
 
-### Sửa sơ đồ
-
-1. Mở [một trang ERD trống](https://online.visual-paradigm.com/app/diagrams/#diagram:proj=0&type=ERDiagram) trên Visual Paradigm Online.
-2. Mở tệp cần sửa trong [`docs/csdl/nguon`](docs/csdl/nguon), chép toàn bộ nội dung.
-3. Bấm vào vùng vẽ rồi nhấn <kbd>Ctrl</kbd> <kbd>V</kbd>. Bảng, cột và đường nối hiện ra như hình ở trên và sửa được từng phần.
-
 ## Xử lý đơn hàng
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-checkout-dark.svg">
-  <img src="docs/screenshots/gstar-checkout.svg" alt="Mười bước từ lúc bấm đặt hàng đến khi có trang cảm ơn. Bốn bước khóa dòng sách, đọc giá, tính lại tiền và tạo đơn nằm trong một giao dịch cơ sở dữ liệu" width="100%">
-</picture>
+<img src="docs/so-do/cac-buoc-dat-hang.svg" alt="Sơ đồ tuần tự gồm 12 bước giữa trình duyệt, máy chủ, PostgreSQL và cổng thanh toán, từ lúc gửi giỏ hàng đến trang cảm ơn" width="100%">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-order-dark.svg">
-  <img src="docs/screenshots/gstar-order.svg" alt="Đơn hàng, thanh toán và đổi trả mỗi phần có bốn trạng thái nối nhau. Đơn có thể bị hủy ở ba trạng thái đầu" width="100%">
-</picture>
+Các bước trong khung vàng là một giao dịch cơ sở dữ liệu: hoặc thành công hết, hoặc hủy hết.
+
+<img src="docs/so-do/vong-doi-don-hang.svg" alt="Sơ đồ trạng thái của đơn hàng, thanh toán và đổi trả. Đơn hàng có thể bị hủy ở ba trạng thái đầu" width="100%">
 
 | Tình huống | Website xử lý thế nào |
 |---|---|
@@ -625,23 +633,15 @@ Giới hạn số lần thử, tính theo địa chỉ mạng hoặc tài khoả
 
 ## Tốc độ
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gstar-speed-dark.svg">
-  <img src="docs/screenshots/gstar-speed.svg" alt="Điểm tốc độ trên điện thoại: trang chủ từ 69 lên 92, danh mục từ 91 lên 97, chi tiết sách từ 89 lên 93, tường sách 99" width="100%">
-</picture>
-
-| Trang | Điện thoại | Máy tính | Dễ tiếp cận | Thực hành tốt | SEO |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Trang chủ | 92 | 100 | 100 | 100 | 100 |
-| Danh mục sách | 97 | 100 | 100 | 100 | 100 |
-| Chi tiết sách | 93 | 100 | 100 | 100 | 100 |
-| Tường sách | 99 | 100 | 100 | 100 | 100 |
+<img src="docs/bieu-do/toc-do.png" alt="Điểm Lighthouse trên điện thoại: trang chủ từ 69 lên 92, danh mục từ 91 lên 97, chi tiết sách từ 89 lên 93, tường sách 99. Trên máy tính cả bốn trang đạt 100, dễ tiếp cận, thực hành tốt và SEO đều 100" width="100%">
 
 Mỗi trang đo một lần trên trang thật ngày 24/12/2026. Điểm có thể lệch vài đơn vị giữa các lần đo.
 
 Trang nhanh hơn nhờ ảnh bìa có bản nhỏ cho điện thoại, phông chữ chỉ tải phần cần dùng, khối nặng ở dưới chỉ dựng khi khách sắp cuộn tới, tuyết và bụi sao chỉ chạy khi trình duyệt rảnh.
 
 ## Kiểm thử
+
+<img src="docs/bieu-do/kiem-thu.png" alt="70 ca kiểm thử nghiệp vụ: kho, giao hàng, đổi trả 17; đơn hàng, thanh toán 17; tài khoản, phân quyền 11; đoán sách, kệ sách 10; khuyến mãi, giỏ hàng 10; nhiều người cùng lúc 5" width="75%">
 
 | Lớp | Lệnh | Kiểm tra gì |
 |---|---|---|
@@ -662,9 +662,10 @@ VNPay, MoMo, SePay, Giao Hàng Nhanh, Google và dịch vụ AI được kiểm 
 - Chưa xuất hóa đơn điện tử.
 - Hiệu ứng theo nhịp cuộn cần trình duyệt mới. Trình duyệt cũ hiện nội dung ngay, không có hiệu ứng này.
 
-## Tài liệu
+## Sơ đồ và biểu đồ
 
-Báo cáo đề tài: [`docs/BaoCao_GSTAR_Bookstore.docx`](docs/BaoCao_GSTAR_Bookstore.docx)
+- Sơ đồ vẽ bằng [draw.io](https://app.diagrams.net). Muốn sửa thì mở [`quy-trinh.drawio`](docs/so-do/quy-trinh.drawio) hoặc [`co-so-du-lieu.drawio`](docs/so-do/co-so-du-lieu.drawio), mỗi sơ đồ nằm ở một trang.
+- Biểu đồ vẽ bằng Matplotlib và seaborn trong notebook [`bieu-do.ipynb`](docs/bieu-do/bieu-do.ipynb).
 
 ## Tác giả
 

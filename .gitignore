@@ -13,3 +13,6 @@ Desktop.ini
 .vscode/
 .idea/
 ~$*
+
+# Báo cáo môn học chỉ để trên máy
+docs/BaoCao*.docx
