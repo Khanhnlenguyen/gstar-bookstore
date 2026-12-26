@@ -43,7 +43,7 @@ Trường Đại học Công nghiệp TP. Hồ Chí Minh (IUH)
 | [Tính năng](#tính-năng) | [Đưa lên Vercel](#đưa-lên-vercel) | [Cơ sở dữ liệu](#cơ-sở-dữ-liệu) |
 | [Giao diện](#giao-diện) | [Kết nối dịch vụ](#kết-nối-dịch-vụ) | [Xử lý đơn hàng](#xử-lý-đơn-hàng) |
 | [Bản đồ trang](#bản-đồ-trang) | [Sao lưu](#sao-lưu) | [Bảo mật](#bảo-mật) |
-| [Ai được làm gì](#ai-được-làm-gì) | [Hạn chế](#hạn-chế) | [Tốc độ](#tốc-độ) và [Kiểm thử](#kiểm-thử) |
+| [Phân quyền chức năng](#phân-quyền-chức-năng) | [Hạn chế](#hạn-chế) | [Tốc độ](#tốc-độ) và [Kiểm thử](#kiểm-thử) |
 
 ## Xem thử nhanh
 
@@ -239,7 +239,7 @@ Bấm vào tên để mở trang thật.
 | **Quản trị: bán hàng** | Flash sale · Combo · Mã giảm giá · Bộ sưu tập · Bài viết · Đánh giá · Hỏi đáp · Khách hàng · Góp ý |
 | **Quản trị: hệ thống** | Báo cáo · Nhân viên · Nhật ký · Cài đặt · Kết nối dịch vụ · Lỗi website · Sao lưu |
 
-## Ai được làm gì
+## Phân quyền chức năng
 
 ✅ được làm · 🔑 khi quản trị viên giao phần việc đó · trống là không được
 
@@ -660,12 +660,6 @@ VNPay, MoMo, SePay, Giao Hàng Nhanh, Google và dịch vụ AI được kiểm 
 - Website tính và ghi nhận tiền hoàn, còn việc chuyển tiền cho khách do nhân viên làm.
 - Lãi gộp chưa trừ phí trả cho hãng vận chuyển và chi phí khác.
 - Chưa xuất hóa đơn điện tử.
-- Hiệu ứng theo nhịp cuộn cần trình duyệt mới. Trình duyệt cũ hiện nội dung ngay, không có hiệu ứng này.
-
-## Sơ đồ và biểu đồ
-
-- Sơ đồ vẽ bằng [draw.io](https://app.diagrams.net). Muốn sửa thì mở [`quy-trinh.drawio`](docs/so-do/quy-trinh.drawio) hoặc [`co-so-du-lieu.drawio`](docs/so-do/co-so-du-lieu.drawio), mỗi sơ đồ nằm ở một trang.
-- Biểu đồ vẽ bằng Matplotlib và seaborn trong notebook [`bieu-do.ipynb`](docs/bieu-do/bieu-do.ipynb).
 
 ## Tác giả
 
